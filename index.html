@@ -1,0 +1,2936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Oban Rota" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Oban Ferry Terminal Staff Rota</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Ctext x='50' y='63' font-family='Arial,sans-serif' font-size='44' font-weight='bold' text-anchor='middle' fill='%23ffffff'%3EOP%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --navy: #0f172a;
+      --red: #dc2626;
+      --green: #16a34a;
+      --blue: #2563eb;
+      --amber: #d97706;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+    }
+    .header-top {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      width: 44px; height: 38px; border-radius: 6px;
+      background: transparent;
+      display: grid; place-items: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 900; line-height: 1.15; }
+    .brand small { color: #cbd5e1; font-size: 11px; }
+    .controls-row {
+      max-width: 1100px;
+      margin: 10px auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .week-sel-big {
+      flex: 1 1 230px;
+      min-height: 44px;
+      font-size: 15px;
+      font-weight: 900;
+      padding: 10px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .day-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1 1 220px;
+    }
+    .day-nav select {
+      flex: 1;
+      min-height: 44px;
+      font-size: 15px;
+      font-weight: 900;
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .nav-arrow-btn {
+      min-width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .nav-arrow-btn:active {
+      background: rgba(255,255,255,0.28);
+    }
+    .tabs {
+      max-width: 1100px;
+      margin: 10px auto 0;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .tab-btn {
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.08);
+      color: #e2e8f0;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: #fff;
+      color: var(--navy);
+      border-color: #fff;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 14px auto;
+      padding: 0 12px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 1px 4px rgba(15,23,42,0.05);
+    }
+    .btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn.red { background: var(--red); color: #fff; border-color: var(--red); }
+    .btn.green { background: var(--green); color: #fff; border-color: var(--green); }
+    .btn.navy { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .btn.amber { background: var(--amber); color: #fff; border-color: var(--amber); }
+    .field {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .pill-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .pill-btn {
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      color: var(--ink);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .pill-btn.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 760px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+    }
+    th { background: #f8fafc; font-weight: 900; font-size: 12px; color: var(--muted); }
+    tr:last-child td { border-bottom: none; }
+    .route-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      color: #fff;
+    }
+    .r-mull { background: #2563eb; }
+    .r-coll { background: #7c3aed; }
+    .r-barra { background: #0d9488; }
+    .r-colonsay { background: #d97706; }
+    .r-lismore { background: #475569; }
+    .r-lochboisdale { background: #0284c7; }
+    .vessel-tag {
+      font-size: 11px;
+      font-weight: 800;
+      color: #334155;
+      background: #f1f5f9;
+      border: 1px solid var(--line);
+      cursor: pointer;
+    }
+    .v-loch-frisa { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .v-isle-of-mull { background: #dbeafe; color: #1e40af; border-color: #93c5fd; }
+    .v-clansman { background: #ede9fe; color: #5b21b6; border-color: #c4b5fd; }
+    .v-isle-of-lewis { background: #ccfbf1; color: #115e59; border-color: #5eead4; }
+    .v-finlaggan { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .v-loch-striven { background: #ffe4e6; color: #9f1239; border-color: #fda4af; }
+    .v-lord-of-the-isles { background: #e0f2fe; color: #075985; border-color: #7dd3fc; }
+    .amended-box {
+      display: inline-block;
+      margin-top: 3px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      font-size: 11px;
+      font-weight: 900;
+    }
+    .editable-cell:hover { filter: brightness(0.95); }
+    .disruption-banner {
+      background: #fef2f2;
+      border: 2px solid #ef4444;
+      color: #991b1b;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-weight: 800;
+    }
+    .notes-banner {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 13px;
+    }
+    .info-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 760px) {
+      .info-strip { grid-template-columns: 1fr; }
+    }
+    .sailings-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    @media (max-width: 640px) {
+      .container { padding: 0 8px 28px; gap: 10px; }
+      .panel { padding: 12px; border-radius: 12px; }
+      .sailings-header { flex-direction: column; align-items: stretch !important; }
+      .sailings-actions { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+      .sailings-actions .btn { justify-content: center; padding: 10px 8px; font-size: 12px; }
+      .pill-bar-routes {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 4px;
+      }
+      .pill-bar-routes .pill-btn { white-space: nowrap; flex-shrink: 0; padding: 8px 12px; }
+      .sailing-table td { padding: 10px 8px; vertical-align: middle; }
+      .sailing-check { width: 34px !important; }
+      .sailing-check input[type="checkbox"] { width: 18px; height: 18px; }
+      .sailing-time { font-size: 14px; }
+      .vessel-tag { margin-top: 4px; display: inline-block; }
+    }
+    .mini-card {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .mini-card-label {
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+    }
+    .mini-card-main {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+    .countdown-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1e40af;
+      font-size: 11px;
+      font-weight: 900;
+      margin-left: auto;
+    }
+    .weather-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+    .shift-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 8px;
+    }
+    .shift-card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      background: #f8fafc;
+      border-left: 4px solid var(--blue);
+    }
+    .shift-card.shift-early { background: #eff6ff; border-color: #bfdbfe; border-left-color: #2563eb; }
+    .shift-card.shift-day { background: #ecfdf5; border-color: #a7f3d0; border-left-color: #16a34a; }
+    .shift-card.shift-late { background: #fffbeb; border-color: #fde68a; border-left-color: #d97706; }
+    .shift-card strong { display: block; font-size: 13px; color: var(--ink); }
+    .shift-card span { font-size: 12px; color: #334155; font-weight: 800; }
+    .dept-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+    .dept-office { background: #dbeafe; color: #1e40af; }
+    .dept-carpark { background: #dcfce7; color: #166534; }
+    .cell-off { color: #94a3b8; font-weight: 600; }
+    .cell-al { background: #fef9c3; color: #854d0e; font-weight: 900; }
+    .cell-work { background: #ecfdf5; color: #065f46; font-weight: 800; }
+    .cell-co { background: #fef2f2; color: #b91c1c; font-weight: 900; }
+    .leave-badges { display: inline-flex; gap: 4px; margin-left: 6px; vertical-align: middle; }
+    .leave-badge { display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 900; white-space: nowrap; }
+    .leave-al { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+    .leave-ld { background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.6);
+      display: grid;
+      place-items: center;
+      padding: 14px;
+      z-index: 100;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    }
+    #toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--navy);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      z-index: 200;
+      display: none;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 14px;
+    }
+    .sync-retry {
+      text-decoration: underline;
+      cursor: pointer;
+      color: var(--ink);
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="toast"></div>
+
+  <script>
+    window.__cloudSyncStatus = "connecting";
+    window.__cloudSyncDetail = "";
+    window.__lastAppError = "";
+    function showFallbackError(msg) {
+      window.__lastAppError = msg || "Unknown startup error";
+      var appEl = document.getElementById("app");
+      if (appEl && !appEl.innerHTML.trim()) {
+        appEl.innerHTML = '<div style="max-width:460px;margin:32px auto;padding:18px;background:#fff;border:2px solid #dc2626;border-radius:14px;font-family:sans-serif;">' +
+          '<h3 style="margin:0 0 6px;color:#991b1b;">Rota failed to open</h3>' +
+          '<div style="font-size:13px;color:#334155;margin-bottom:12px;">' + String(window.__lastAppError).replace(/</g, "&lt;") + '</div>' +
+          '<button type="button" onclick="location.reload()" style="padding:8px 14px;border-radius:10px;border:0;background:#0f172a;color:#fff;font-weight:800;cursor:pointer;">Reload</button>' +
+        '</div>';
+      }
+    }
+    window.addEventListener("error", function (ev) {
+      if (ev && ev.message) showFallbackError(ev.message);
+    });
+    window.addEventListener("unhandledrejection", function (ev) {
+      var reason = ev && ev.reason ? (ev.reason.message || String(ev.reason)) : "Promise rejected";
+      if (reason.indexOf("firebase") === -1) showFallbackError(reason);
+    });
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, onSnapshot, increment, arrayUnion } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCmGaNsI8dpo_CJLAuBFJGxAZp7mq6yPGk",
+      authDomain: "calmac-rota.firebaseapp.com",
+      projectId: "calmac-rota",
+      storageBucket: "calmac-rota.firebasestorage.app",
+      messagingSenderId: "945220748059",
+      appId: "1:945220748059:web:5b2fed305ad7de21a249be",
+      measurementId: "G-7P2FCT9J7Y"
+    };
+
+    try {
+      const appId = typeof __app_id !== "undefined" ? __app_id : "calmac-oban-rota";
+      const firebaseConfig = (typeof __firebase_config !== "undefined" && __firebase_config)
+        ? JSON.parse(__firebase_config)
+        : DEFAULT_FIREBASE_CONFIG;
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+      const docRef = doc(db, "artifacts", appId, "public", "data", "rotaState", "main");
+      let cloudReady = false;
+      let snapshotStarted = false;
+      const pendingPatches = [];
+
+      function setSyncStatus(status, detail) {
+        window.__cloudSyncStatus = status;
+        window.__cloudSyncDetail = detail || "";
+        if (typeof window.__setSyncStatus === "function") {
+          window.__setSyncStatus(status, detail);
+        }
+      }
+
+      async function writePatch(patch) {
+        await setDoc(docRef, patch, { merge: true });
+      }
+
+      function startListener() {
+        if (snapshotStarted) return;
+        snapshotStarted = true;
+        onSnapshot(docRef, (snap) => {
+          setSyncStatus("synced");
+          if (snap.exists() && typeof window.__applyCloudState === "function") {
+            window.__applyCloudState(snap.data());
+          }
+        }, (err) => {
+          setSyncStatus("error", err && err.code ? err.code : "snapshot");
+        });
+      }
+
+      function withTimeout(promise, ms) {
+        return Promise.race([
+          promise,
+          new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), ms))
+        ]);
+      }
+
+      window.__saveCloudState = async function (patch) {
+        if (!cloudReady) {
+          pendingPatches.push(patch);
+          setSyncStatus("queued");
+          return;
+        }
+        try {
+          setSyncStatus("saving");
+          await writePatch(patch);
+          setSyncStatus("synced");
+        } catch (e) {
+          const code = e && e.code ? e.code : "write";
+          setSyncStatus("error", code);
+          if (typeof window.__notifySyncError === "function") window.__notifySyncError(code);
+        }
+      };
+
+      window.__deleteCancelledSailingCloud = async function (key, lastUpdatedIso, fullMap) {
+        await window.__saveCloudState({
+          cancelledSailings: fullMap || {},
+          lastUpdated: lastUpdatedIso || new Date().toISOString()
+        });
+      };
+
+      window.__addStaffEmailCloud = async function (email, lastUpdatedIso) {
+        const normalized = String(email || "").trim().toLowerCase();
+        if (!normalized) return;
+        await window.__saveCloudState({
+          emails: arrayUnion(normalized),
+          lastUpdated: lastUpdatedIso || new Date().toISOString()
+        });
+      };
+
+      window.__testCloudSync = async function () {
+        try {
+          setSyncStatus("saving");
+          const nowIso = new Date().toISOString();
+          await setDoc(docRef, { lastPing: nowIso, lastUpdated: nowIso }, { merge: true });
+          const check = await getDoc(docRef);
+          setSyncStatus("synced");
+          return { ok: true, exists: check.exists(), id: docRef.path };
+        } catch (e) {
+          const code = e && e.code ? e.code : "error";
+          setSyncStatus("error", code);
+          return { ok: false, error: code, path: docRef.path };
+        }
+      };
+
+      async function initCloud(forceRetry) {
+        if (forceRetry) {
+          cloudReady = false;
+          snapshotStarted = false;
+        }
+        setSyncStatus("connecting");
+        try {
+          if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+            await withTimeout(signInWithCustomToken(auth, __initial_auth_token), 4500);
+          } else {
+            await withTimeout(signInAnonymously(auth), 4500);
+          }
+          cloudReady = true;
+        } catch (authErr) {
+          try {
+            await withTimeout(getDoc(docRef), 4500);
+            cloudReady = true;
+          } catch (probeErr) {
+            setSyncStatus("error", probeErr && probeErr.code ? probeErr.code : "probe");
+            startListener();
+            return;
+          }
+        }
+
+        try {
+          const initialSnap = await withTimeout(getDoc(docRef), 7000);
+          if (initialSnap.exists() && typeof window.__applyCloudState === "function") {
+            window.__applyCloudState(initialSnap.data());
+          }
+          setSyncStatus("synced");
+        } catch (readErr) {
+          setSyncStatus("error", readErr && readErr.code ? readErr.code : "read");
+        }
+
+        while (pendingPatches.length) {
+          const nextPatch = pendingPatches.shift();
+          try {
+            await writePatch(nextPatch);
+            setSyncStatus("synced");
+          } catch (e) {
+            setSyncStatus("error", e && e.code ? e.code : "write");
+          }
+        }
+
+        try {
+          if (!sessionStorage.getItem("oban_view_counted")) {
+            sessionStorage.setItem("oban_view_counted", "1");
+            await setDoc(docRef, { views: increment(1) }, { merge: true });
+          }
+        } catch (e) {}
+
+        startListener();
+      }
+
+      window.__retryCloudSync = function () { initCloud(true); };
+      initCloud(false);
+    } catch (e) {
+      window.__cloudSyncStatus = "error";
+      window.__cloudSyncDetail = "init-failed";
+    }
+  </script>
+
+  <script>
+    (function () {
+      var STAFF_PIN = "102030";
+      var ADMIN_PIN = "0104";
+      var FULL_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+      var SHORT_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+      var VESSELS = {
+        "Mull": "MV Isle of Mull",
+        "Coll & Tiree": "MV Clansman",
+        "Barra": "MV Isle of Lewis",
+        "Colonsay": "MV Finlaggan",
+        "Lismore": "MV Loch Striven",
+        "Lochboisdale": "MV Clansman"
+      };
+
+      var SAILINGS = {
+        Monday: {
+          deps: [
+            { t: "06:45", r: "Mull" }, { t: "06:45", r: "Lismore" }, { t: "07:15", r: "Coll & Tiree" },
+            { t: "08:25", r: "Mull" }, { t: "09:00", r: "Lismore" }, { t: "09:30", r: "Mull" },
+            { t: "12:05", r: "Colonsay" }, { t: "13:00", r: "Barra" }, { t: "14:00", r: "Lismore" },
+            { t: "14:05", r: "Mull" }, { t: "15:50", r: "Mull" }, { t: "17:15", r: "Lismore" },
+            { t: "17:35", r: "Mull" }
+          ],
+          arrs: [
+            { t: "07:30", r: "Mull" }, { t: "08:40", r: "Lismore" }, { t: "08:50", r: "Mull" },
+            { t: "10:55", r: "Lismore" }, { t: "11:35", r: "Mull" }, { t: "11:40", r: "Barra" },
+            { t: "13:30", r: "Mull" }, { t: "13:40", r: "Mull" }, { t: "15:25", r: "Coll & Tiree" },
+            { t: "15:55", r: "Lismore" }, { t: "16:35", r: "Mull" }, { t: "17:50", r: "Mull" },
+            { t: "19:10", r: "Lismore" }
+          ]
+        },
+        Tuesday: {
+          deps: [
+            { t: "06:45", r: "Lismore" }, { t: "07:00", r: "Coll & Tiree" }, { t: "07:20", r: "Mull" },
+            { t: "08:25", r: "Mull" }, { t: "09:00", r: "Lismore" }, { t: "09:50", r: "Mull" },
+            { t: "12:25", r: "Mull" }, { t: "13:00", r: "Barra" }, { t: "14:00", r: "Lismore" },
+            { t: "14:05", r: "Mull" }, { t: "15:50", r: "Mull" }, { t: "17:15", r: "Lismore" },
+            { t: "17:45", r: "Mull" }
+          ],
+          arrs: [
+            { t: "07:30", r: "Mull" }, { t: "08:40", r: "Lismore" }, { t: "09:30", r: "Mull" },
+            { t: "10:55", r: "Lismore" }, { t: "11:40", r: "Barra" }, { t: "11:50", r: "Mull" },
+            { t: "13:40", r: "Mull" }, { t: "14:25", r: "Mull" }, { t: "15:25", r: "Coll & Tiree" },
+            { t: "15:55", r: "Lismore" }, { t: "16:35", r: "Mull" }, { t: "17:50", r: "Mull" },
+            { t: "19:10", r: "Lismore" }
+          ]
+        },
+        Wednesday: {
+          deps: [
+            { t: "06:45", r: "Lismore" }, { t: "07:20", r: "Mull" }, { t: "08:25", r: "Mull" },
+            { t: "09:00", r: "Lismore" }, { t: "09:50", r: "Mull" }, { t: "10:10", r: "Colonsay" },
+            { t: "12:25", r: "Mull" }, { t: "13:00", r: "Barra" }, { t: "14:00", r: "Lismore" },
+            { t: "14:05", r: "Mull" }, { t: "15:50", r: "Mull" }, { t: "17:15", r: "Lismore" },
+            { t: "17:45", r: "Mull" }
+          ],
+          arrs: [
+            { t: "07:30", r: "Mull" }, { t: "08:40", r: "Lismore" }, { t: "09:30", r: "Mull" },
+            { t: "10:55", r: "Lismore" }, { t: "11:40", r: "Barra" }, { t: "11:50", r: "Mull" },
+            { t: "13:40", r: "Mull" }, { t: "14:25", r: "Mull" }, { t: "14:55", r: "Colonsay" },
+            { t: "15:55", r: "Lismore" }, { t: "16:35", r: "Mull" }, { t: "17:50", r: "Mull" },
+            { t: "19:10", r: "Lismore" }
+          ]
+        },
+        Thursday: {
+          deps: [
+            { t: "06:45", r: "Lismore" }, { t: "07:00", r: "Coll & Tiree" }, { t: "07:20", r: "Mull" },
+            { t: "08:25", r: "Mull" }, { t: "09:00", r: "Lismore" }, { t: "09:50", r: "Mull" },
+            { t: "12:25", r: "Mull" }, { t: "14:00", r: "Lismore" }, { t: "14:05", r: "Mull" },
+            { t: "15:50", r: "Mull" }, { t: "17:15", r: "Lismore" }, { t: "17:45", r: "Mull" }
+          ],
+          arrs: [
+            { t: "07:30", r: "Mull" }, { t: "08:40", r: "Lismore" }, { t: "09:30", r: "Mull" },
+            { t: "10:55", r: "Lismore" }, { t: "11:50", r: "Mull" }, { t: "13:40", r: "Mull" },
+            { t: "14:25", r: "Mull" }, { t: "15:25", r: "Coll & Tiree" }, { t: "15:55", r: "Lismore" },
+            { t: "16:35", r: "Mull" }, { t: "17:50", r: "Mull" }, { t: "19:10", r: "Lismore" }
+          ]
+        },
+        Friday: {
+          deps: [
+            { t: "06:45", r: "Lismore" }, { t: "07:20", r: "Mull" }, { t: "08:25", r: "Mull" },
+            { t: "09:00", r: "Lismore" }, { t: "09:50", r: "Mull" }, { t: "10:10", r: "Colonsay" },
+            { t: "12:25", r: "Mull" }, { t: "13:00", r: "Barra" }, { t: "14:00", r: "Lismore" },
+            { t: "14:05", r: "Mull" }, { t: "15:50", r: "Mull" }, { t: "17:15", r: "Lismore" },
+            { t: "17:45", r: "Mull" }, { t: "19:35", r: "Mull" }, { t: "21:50", r: "Mull" }
+          ],
+          arrs: [
+            { t: "07:30", r: "Mull" }, { t: "08:40", r: "Lismore" }, { t: "09:30", r: "Mull" },
+            { t: "10:55", r: "Lismore" }, { t: "11:40", r: "Barra" }, { t: "11:50", r: "Mull" },
+            { t: "13:40", r: "Mull" }, { t: "14:25", r: "Mull" }, { t: "14:55", r: "Colonsay" },
+            { t: "15:55", r: "Lismore" }, { t: "16:35", r: "Mull" }, { t: "17:50", r: "Mull" },
+            { t: "19:10", r: "Lismore" }, { t: "20:15", r: "Mull" }, { t: "22:00", r: "Mull" }
+          ]
+        },
+        Saturday: {
+          deps: [
+            { t: "07:00", r: "Coll & Tiree" }, { t: "07:20", r: "Mull" }, { t: "08:00", r: "Lismore" },
+            { t: "08:25", r: "Mull" }, { t: "09:50", r: "Mull" }, { t: "11:00", r: "Lismore" },
+            { t: "13:00", r: "Mull" }, { t: "13:20", r: "Colonsay" }, { t: "14:15", r: "Lismore" },
+            { t: "15:50", r: "Mull" }, { t: "17:00", r: "Lismore" }, { t: "17:45", r: "Mull" },
+            { t: "19:35", r: "Mull" }, { t: "21:50", r: "Mull" }
+          ],
+          arrs: [
+            { t: "07:30", r: "Mull" }, { t: "09:30", r: "Mull" }, { t: "09:55", r: "Lismore" },
+            { t: "10:50", r: "Colonsay" }, { t: "11:50", r: "Mull" }, { t: "12:55", r: "Lismore" },
+            { t: "15:05", r: "Mull" }, { t: "15:25", r: "Coll & Tiree" }, { t: "16:10", r: "Lismore" },
+            { t: "16:35", r: "Mull" }, { t: "17:50", r: "Mull" }, { t: "18:55", r: "Lismore" },
+            { t: "20:15", r: "Mull" }, { t: "22:00", r: "Mull" }
+          ]
+        },
+        Sunday: {
+          deps: [
+            { t: "09:00", r: "Lismore" }, { t: "09:15", r: "Coll & Tiree" }, { t: "09:45", r: "Mull" },
+            { t: "11:30", r: "Mull" }, { t: "13:00", r: "Barra" }, { t: "14:25", r: "Mull" },
+            { t: "15:50", r: "Mull" }, { t: "16:00", r: "Lismore" }, { t: "17:40", r: "Mull" }
+          ],
+          arrs: [
+            { t: "10:00", r: "Mull" }, { t: "10:55", r: "Lismore" }, { t: "11:40", r: "Barra" },
+            { t: "11:55", r: "Mull" }, { t: "14:00", r: "Mull" }, { t: "15:50", r: "Mull" },
+            { t: "17:25", r: "Coll & Tiree" }, { t: "17:50", r: "Mull" }, { t: "17:55", r: "Lismore" }
+          ]
+        }
+      };
+
+      var INITIAL_WEEKS = [
+        {
+          label: "WB 7 Dec (WE 13 Dec)",
+          dates: ["7 Dec", "8 Dec", "9 Dec", "10 Dec", "11 Dec", "12 Dec", "13 Dec"],
+          carpark: {
+            "J Bastow": ["0945-1845", "1030-1930", "0930-1830", "R/D", "R/D", "A/L", "A/L"],
+            "P Howe": ["A/L", "A/L", "0620-1520", "0600-1500", "0620-1520", "R/D", "R/D"],
+            "G Mitchell": ["R/D", "R/D", "1030-1930", "1030-1930", "1330-2230", "1330-2230", "0930-1830"],
+            "L MacDonald": ["R/D", "0600-1700", "0620-1720", "0600-1700", "0620-1720", "R/D", "R/D"],
+            "C Burns": ["0545-1445", "0600-1500", "0620-1520", "R/D", "R/D", "0600-1500", "A/L"],
+            "I Trenerry": ["0545-1445", "0815-1715", "0900-1800", "0600-1500", "0620-1520", "R/D", "R/D"],
+            "L Burns": ["R/D", "R/D", "A/L", "A/L", "A/L", "1045-1945", "0800-1800"],
+            "R Turner": ["R/D", "0600-1700", "0620-1720", "0600-1700", "0620-1720", "R/D", "R/D"],
+            "M Croarkin": ["0945-1845", "0945-1845", "R/D", "R/D", "0900-1800", "A/L", "A/L"],
+            "F Gituma": ["R/D", "0600-1500", "R/D", "1030-1930", "1045-1945", "0600-1500", "0800-1700"],
+            "J Soutar-Imrie": ["0545-1445", "0900-1800", "0620-1520", "0600-1500", "R/D", "R/D", "R/D"],
+            "M Madej": ["R/D", "R/D", "R/D", "A/L", "A/L", "A/L", "A/L"],
+            "S Burke": ["0930-1830", "R/D", "R/D", "0930-1830", "1330-2230", "1330-2230", "0930-1830"],
+            "S Telford": ["0545-1445", "0930-1830", "R/D", "0945-1845", "0830-1730", "R/D", "R/D"],
+            "M MacDonald": ["R/D", "A/L", "R/D", "R/D", "A/L", "0600-1600", "0800-1700"],
+            "A Mair": ["A/L", "A/L", "R/D", "A/L", "A/L", "R/D", "R/D"],
+            "K McLeod": ["R/D", "0600-1300", "R/D", "R/D", "1530-2230", "1530-2230", "1130-1830"],
+            "A MacPhail": ["0930-1930", "0815-1900", "0900-1930", "R/D", "R/D", "0600-1700", "0800-1845"],
+            "D Buchanan": ["0545-1645", "0600-1700", "0620-1620", "0600-1700", "0620-1620", "R/D", "R/D"],
+            "D MacDonald": ["A/L", "A/L", "0730-1630", "0730-1630", "0730-1630", "R/D", "R/D"]
+          },
+          office: {
+            "Jenna": ["R/D", "0900-1500", "0600-1500", "0600-1500", "0600-1500", "R/D", "R/D"],
+            "Chloe": ["0545-1445", "0600-1500", "0600-1500", "0900-1800", "1300-2200", "R/D", "R/D"],
+            "Evie": ["R/D", "0600-1500", "0630-1530", "0630-1530", "R/D", "A/L", "A/L"],
+            "Cara": ["0545-1445", "0630-1530", "0700-1600", "0600-1500", "A/L", "R/D", "R/D"],
+            "Ellie": ["R/D", "R/D", "R/D", "R/D", "0600-1500", "0600-1500", "HG"],
+            "Carron": ["0900-1500", "R/D", "R/D", "R/D", "R/D", "0700-1300", "0815-1715"],
+            "Lauranne": ["HG", "0800-1700", "0900-1800", "0900-1800", "A/L", "R/D", "R/D"],
+            "Rowen": ["R/D", "0900-1800", "0900-1800", "0800-1700", "R/D", "0600-1500", "A/L"],
+            "Rachael": ["0845-1745", "R/D", "R/D", "R/D", "R/D", "A/L", "A/L"],
+            "Corrie": ["0845-1745", "R/D", "R/D", "R/D", "0800-1700", "1040-1940", "R/D"],
+            "Rosie": ["R/D", "R/D", "R/D", "0900-1800", "1300-2200", "1040-1940", "0845-1745"],
+            "Shauna": ["0630-1530", "0900-1800", "R/D", "R/D", "0900-1800", "0900-1800", "0845-1745"]
+          }
+        },
+        {
+          label: "WB 14 Dec (WE 20 Dec)",
+          dates: ["14 Dec", "15 Dec", "16 Dec", "17 Dec", "18 Dec", "19 Dec", "20 Dec"],
+          carpark: {
+            "F Gituma": ["0945-1845", "A/L", "A/L", "R/D", "R/D", "0600-1500", "0800-1700"],
+            "J Bastow": ["0545-1445", "0600-1500", "0620-1520", "0600-1500", "0620-1520", "R/D", "R/D"],
+            "P Howe": ["R/D", "R/D", "A/L", "A/L", "A/L", "1330-2230", "0930-1830"],
+            "G Mitchell": ["R/D", "0600-1700", "0620-1720", "0600-1700", "0620-1720", "R/D", "R/D"],
+            "L MacDonald": ["0545-1445", "0600-1500", "0620-1520", "R/D", "R/D", "0600-1500", "0800-1700"],
+            "C Burns": ["0545-1445", "0815-1715", "0930-1830", "0600-1500", "0620-1520", "R/D", "R/D"],
+            "I Trenerry": ["R/D", "R/D", "1030-1830", "0930-1830", "1045-1945", "1045-1945", "0800-1800"],
+            "L Burns": ["R/D", "0600-1700", "0620-1720", "0600-1700", "0620-1720", "R/D", "R/D"],
+            "R Turner": ["0945-1845", "0945-1845", "R/D", "R/D", "0900-1800", "0600-1500", "0800-1700"],
+            "M Croarkin": ["0545-1445", "1030-1930", "R/D", "R/D", "1330-2230", "1330-2230", "A/L"],
+            "K McLeod": ["1130-1830", "1130-1830", "0620-1320", "0600-1300", "R/D", "R/D", "R/D"],
+            "J Soutar-Imrie": ["R/D", "R/D", "R/D", "A/L", "A/L", "A/L", "A/L"],
+            "M Madej": ["1130-1830", "R/D", "R/D", "R/D", "1450-2150", "1450-2150", "1100-1800"],
+            "S Burke": ["0630-1530", "0930-1830", "R/D", "0945-1845", "0830-1730", "R/D", "R/D"],
+            "S Telford": ["R/D", "0600-1500", "R/D", "R/D", "0620-1420", "0600-1600", "0800-1700"],
+            "M MacDonald": ["A/L", "A/L", "R/D", "1030-1930", "1330-2230", "R/D", "R/D"],
+            "A Mair": ["A/L", "A/L", "A/L", "A/L", "R/D", "R/D", "R/D"],
+            "D Buchanan": ["0930-1930", "0815-1900", "0830-1900", "R/D", "R/D", "0600-1700", "0800-1845"],
+            "A MacPhail": ["0545-1645", "0600-1700", "0620-1620", "0600-1700", "0620-1620", "R/D", "R/D"],
+            "D MacDonald": ["0730-1630", "0730-1630", "0730-1630", "0730-1630", "0730-1630", "R/D", "R/D"]
+          },
+          office: {
+            "Jenna": ["0545-1445", "R/D", "R/D", "R/D", "0600-1500", "0600-1500", "0800-1400"],
+            "Chloe": ["R/D", "0600-1500", "0700-1600", "0630-1530", "R/D", "A/L", "A/L"],
+            "Evie": ["A/L", "A/L", "A/L", "0600-1200", "0600-1500", "R/D", "R/D"],
+            "Cara": ["R/D", "0900-1800", "0900-1800", "0900-1800", "R/D", "A/L", "0800-1700"],
+            "Ellie": ["R/D", "R/D", "A/L", "A/L", "A/L", "R/D", "R/D"],
+            "Carron": ["0900-1500", "R/D", "0900-1500", "R/D", "0900-1500", "R/D", "R/D"],
+            "Lauranne": ["R/D", "A/L", "0615-1515", "0600-1500", "R/D", "1300-2200", "0900-1800"],
+            "Rowen": ["0545-1445", "0600-1500", "0615-1515", "0600-1500", "1300-2200", "R/D", "R/D"],
+            "Rachael": ["0615-1515", "R/D", "R/D", "R/D", "R/D", "1300-2200", "0900-1800"],
+            "Corrie": ["0845-1745", "0645-1545", "R/D", "R/D", "0900-1800", "0600-1500", "R/D"],
+            "Rosie": ["R/D", "R/D", "R/D", "0900-1800", "1300-2200", "0900-1800", "0800-1700"],
+            "Shauna": ["0845-1745", "0900-1800", "0900-1800", "R/D", "R/D", "A/L", "A/L"]
+          }
+        },
+        {
+          label: "WB 21 Dec (WE 27 Dec)",
+          dates: ["21 Dec", "22 Dec", "23 Dec", "24 Dec", "25 Dec", "26 Dec", "27 Dec"],
+          carpark: {
+            "M Croarkin": ["0945-1845", "1030-1930", "0930-1830", "R/D", "R/D", "0600-1500", "0800-1700"],
+            "F Gituma": ["0545-1445", "0600-1500", "0620-1520", "0600-1500", "0620-1520", "R/D", "R/D"],
+            "J Bastow": ["R/D", "R/D", "1030-1930", "A/L", "1330-2230", "1330-2230", "0930-1830"],
+            "P Howe": ["R/D", "0600-1700", "0620-1720", "0600-1700", "0620-1720", "R/D", "R/D"],
+            "G Mitchell": ["0545-1445", "0600-1500", "0620-1520", "R/D", "R/D", "0600-1500", "0800-1700"],
+            "L MacDonald": ["0545-1445", "0815-1715", "1000-1800", "0600-1600", "0620-1520", "R/D", "R/D"],
+            "C Burns": ["R/D", "R/D", "1030-1830", "0600-1500", "1045-1945", "1045-1945", "0800-1800"],
+            "I Trenerry": ["R/D", "0600-1700", "0620-1720", "A/L", "0620-1720", "R/D", "R/D"],
+            "L Burns": ["0945-1845", "0945-1845", "R/D", "R/D", "0900-1800", "0600-1500", "0800-1700"],
+            "R Turner": ["0600-1500", "0600-1500", "0620-1520", "0900-1830", "R/D", "0600-1500", "0800-1700"],
+            "A Mair": ["0900-1800", "0900-1800", "0620-1520", "A/L", "R/D", "R/D", "R/D"],
+            "K McLeod": ["R/D", "R/D", "R/D", "A/L", "1330-2230", "1330-2230", "0930-1830"],
+            "J Soutar-Imrie": ["0930-1830", "R/D", "R/D", "R/D", "1250-2150", "1250-2150", "0850-1750"],
+            "M Madej": ["0630-1530", "0930-1830", "R/D", "0945-1845", "0830-1730", "R/D", "R/D"],
+            "S Burke": ["R/D", "0600-1500", "R/D", "R/D", "0620-1420", "0600-1600", "0800-1700"],
+            "S Telford": ["0545-1445", "0815-1715", "R/D", "0600-1500", "0830-1730", "R/D", "R/D"],
+            "M MacDonald": ["0930-1830", "0930-1830", "0930-1830", "0945-1845", "R/D", "R/D", "R/D"],
+            "A MacPhail": ["0930-1930", "0815-1900", "0830-1900", "R/D", "R/D", "0600-1700", "0800-1845"],
+            "D Buchanan": ["0545-1645", "0600-1700", "0620-1620", "A/L", "0620-1620", "R/D", "R/D"],
+            "D MacDonald": ["0730-1630", "0730-1630", "0730-1630", "A/L", "0730-1630", "R/D", "R/D"]
+          },
+          office: {
+            "Jenna": ["0545-1445", "0600-1500", "0600-1500", "0600-1200", "R/D", "R/D", "R/D"],
+            "Chloe": ["0645-1545", "0900-1800", "A/L", "A/L", "A/L", "R/D", "R/D"],
+            "Evie": ["R/D", "0630-1530", "0645-1545", "0600-1500", "R/D", "0600-1100", "0815-1715"],
+            "Cara": ["A/L", "A/L", "A/L", "A/L", "R/D", "R/D", "R/D"],
+            "Ellie": ["R/D", "R/D", "0600-1500", "0630-1530", "R/D", "R/D", "0815-1715"],
+            "Carron": ["A/L", "R/D", "R/D", "R/D", "R/D", "A/L", "A/L"],
+            "Lauranne": ["0845-1745", "0600-1500", "0630-1530", "A/L", "A/L", "R/D", "R/D"],
+            "Rowen": ["R/D", "0900-1800", "0900-1800", "0900-1800", "R/D", "A/L", "0845-1745"],
+            "Rachael": ["0545-1445", "R/D", "R/D", "R/D", "R/D", "0600-1100", "0845-1745"],
+            "Corrie": ["0845-1745", "R/D", "0900-1800", "R/D", "R/D", "1100-1600", "A/L"],
+            "Rosie": ["R/D", "R/D", "R/D", "0900-1800", "A/L", "1100-1600", "0815-1715"],
+            "Shauna": ["A/L", "A/L", "R/D", "R/D", "A/L", "A/L", "A/L"]
+          }
+        },
+        {
+          label: "WB 28 Dec (WE 3 Jan)",
+          dates: ["28 Dec", "29 Dec", "30 Dec", "31 Dec", "1 Jan", "2 Jan", "3 Jan"],
+          carpark: {
+            "R Turner": ["0945-1845", "1030-1930", "0930-1830", "R/D", "R/D", "0600-1500", "0800-1700"],
+            "M Croarkin": ["A/L", "0600-1500", "0620-1520", "0600-1500", "A/L", "R/D", "R/D"],
+            "F Gituma": ["R/D", "R/D", "A/L", "A/L", "A/L", "0930-1830", "0930-1830"],
+            "J Bastow": ["R/D", "A/L", "A/L", "A/L", "A/L", "R/D", "R/D"],
+            "P Howe": ["0545-1445", "0600-1500", "0620-1520", "R/D", "R/D", "0600-1500", "0800-1700"],
+            "G Mitchell": ["A/L", "A/L", "A/L", "A/L", "A/L", "R/D", "R/D"],
+            "L MacDonald": ["R/D", "R/D", "0915-1715", "0900-1800", "A/L", "0930-1830", "0800-1800"],
+            "C Burns": ["R/D", "0600-1700", "0620-1720", "0600-1700", "A/L", "R/D", "R/D"],
+            "I Trenerry": ["A/L", "A/L", "R/D", "R/D", "A/L", "A/L", "0800-1700"],
+            "L Burns": ["0930-1830", "0945-1845", "1030-1930", "1030-1930", "0930-1830", "R/D", "R/D"],
+            "M MacDonald": ["A/L", "A/L", "A/L", "0600-1500", "R/D", "R/D", "R/D"],
+            "A Mair": ["R/D", "R/D", "R/D", "1130-1830", "A/L", "1130-1830", "1130-1830"],
+            "K McLeod": ["1130-1830", "R/D", "R/D", "R/D", "A/L", "A/L", "1100-1800"],
+            "J Soutar-Imrie": ["0545-1445", "R/D", "0945-1845", "0945-1845", "A/L", "R/D", "R/D"],
+            "M Madej": ["R/D", "A/L", "R/D", "R/D", "A/L", "0600-1500", "A/L"],
+            "S Burke": ["0545-1445", "0600-1500", "R/D", "0830-1730", "A/L", "R/D", "R/D"],
+            "S Telford": ["0545-1445", "0845-1745", "0620-1520", "0600-1500", "R/D", "0930-1830", "R/D"],
+            "D Buchanan": ["0930-1930", "0815-1900", "0830-1900", "R/D", "R/D", "0600-1700", "0800-1845"],
+            "A MacPhail": ["0545-1645", "0600-1700", "0620-1620", "A/L", "A/L", "R/D", "R/D"],
+            "D MacDonald": ["A/L", "A/L", "A/L", "A/L", "A/L", "R/D", "R/D"]
+          },
+          office: {
+            "Jenna": ["0545-1445", "0600-1500", "0600-1200", "R/D", "R/D", "R/D", "0815-1715"],
+            "Chloe": ["R/D", "A/L", "A/L", "A/L", "R/D", "0600-1130", "0815-1715"],
+            "Evie": ["0845-1745", "0900-1800", "0900-1800", "0900-1800", "A/L", "R/D", "R/D"],
+            "Cara": ["R/D", "0600-1500", "0600-1500", "0600-1500", "R/D", "0600-1130", "0845-1745"],
+            "Ellie": ["R/D", "R/D", "R/D", "R/D", "A/L", "1130-1715", "0815-1715"],
+            "Carron": ["0900-1500", "R/D", "0900-1500", "R/D", "L/D", "R/D", "R/D"],
+            "Lauranne": ["R/D", "A/L", "A/L", "A/L", "R/D", "1130-1715", "0845-1745"],
+            "Rowen": ["0545-1445", "0700-1600", "0700-1600", "0600-1500", "A/L", "R/D", "R/D"],
+            "Rachael": ["A/L", "A/L", "R/D", "R/D", "A/L", "R/D", "R/D"],
+            "Corrie": ["A/L", "0800-1700", "0900-1800", "R/D", "A/L", "R/D", "R/D"],
+            "Rosie": ["R/D", "A/L", "A/L", "0900-1800", "A/L", "R/D", "R/D"],
+            "Shauna": ["0845-1745", "0900-1800", "R/D", "0645-1545", "A/L", "A/L", "R/D"]
+          }
+        },
+        {
+          label: "WB 4 Jan (WE 10 Jan)",
+          dates: ["4 Jan", "5 Jan", "6 Jan", "7 Jan", "8 Jan", "9 Jan", "10 Jan"],
+          carpark: {
+            "L Burns": ["0945-1845", "1030-1930", "0930-1830", "R/D", "R/D", "0600-1500", "0800-1700"],
+            "R Turner": ["0545-1445", "0545-1445", "0620-1520", "0600-1500", "0620-1520", "R/D", "R/D"],
+            "M Croarkin": ["R/D", "R/D", "1030-1930", "1030-1930", "1330-2230", "L/D", "0930-1830"],
+            "F Gituma": ["R/D", "0545-1645", "0620-1720", "0600-1700", "0620-1720", "R/D", "R/D"],
+            "J Bastow": ["0545-1445", "0545-1445", "0620-1520", "R/D", "R/D", "0600-1500", "0800-1700"],
+            "P Howe": ["0545-1445", "0545-1445", "0900-1800", "0600-1500", "0620-1520", "R/D", "R/D"],
+            "G Mitchell": ["R/D", "R/D", "A/L", "A/L", "A/L", "A/L", "A/L"],
+            "L MacDonald": ["R/D", "0545-1645", "0620-1720", "0600-1700", "0620-1720", "R/D", "R/D"],
+            "C Burns": ["0945-1845", "0945-1845", "R/D", "R/D", "0900-1800", "0600-1500", "0800-1700"],
+            "I Trenerry": ["0730-1630", "0915-1715", "R/D", "R/D", "1045-1945", "1045-1945", "0800-1800"],
+            "S Telford": ["A/L", "A/L", "A/L", "A/L", "A/L", "R/D", "R/D"],
+            "M MacDonald": ["R/D", "R/D", "R/D", "0930-1830", "1330-2230", "1330-2230", "0930-1830"],
+            "A Mair": ["1130-1830", "R/D", "R/D", "R/D", "1450-2150", "1530-2230", "1130-1830"],
+            "K McLeod": ["0630-1330", "R/D", "1145-1845", "1145-1845", "1030-1730", "R/D", "R/D"],
+            "J Soutar-Imrie": ["R/D", "A/L", "R/D", "R/D", "A/L", "0600-1600", "0800-1700"],
+            "M Madej": ["A/L", "0815-1715", "R/D", "0830-1730", "0830-1730", "R/D", "R/D"],
+            "S Burke": ["0545-1445", "R/D", "0620-1520", "0600-1500", "R/D", "1250-2150", "R/D"],
+            "A MacPhail": ["0930-1930", "0815-1900", "0830-1900", "R/D", "R/D", "0600-1700", "0800-1845"],
+            "D Buchanan": ["0545-1645", "0545-1645", "A/L", "A/L", "0620-1620", "R/D", "R/D"],
+            "D MacDonald": ["A/L", "0730-1630", "0730-1630", "0730-1630", "0730-1630", "R/D", "R/D"]
+          },
+          office: {
+            "Jenna": ["R/D", "0545-1445", "0600-1500", "0600-1500", "0600-1500", "R/D", "R/D"],
+            "Chloe": ["0845-1745", "0800-1700", "0800-1700", "0800-1700", "1300-2200", "R/D", "R/D"],
+            "Evie": ["R/D", "0700-1600", "0630-1530", "0630-1530", "R/D", "0600-1500", "0815-1715"],
+            "Cara": ["0545-1445", "0545-1445", "0600-1500", "0600-1500", "0600-1500", "R/D", "R/D"],
+            "Ellie": ["0600-1500", "R/D", "R/D", "0700-1600", "R/D", "R/D", "0815-1715"],
+            "Carron": ["0900-1500", "0900-1500", "0900-1500", "R/D", "R/D", "A/L", "A/L"],
+            "Lauranne": ["0845-1745", "0900-1800", "0900-1800", "0900-1800", "0800-1700", "R/D", "R/D"],
+            "Rowen": ["R/D", "A/L", "A/L", "A/L", "R/D", "A/L", "A/L"],
+            "Rachael": ["R/D", "R/D", "R/D", "0900-1800", "R/D", "0600-1500", "0815-1715"],
+            "Corrie": ["R/D", "R/D", "0900-1800", "R/D", "0630-1530", "0900-1800", "0815-1715"],
+            "Rosie": ["R/D", "0600-1500", "R/D", "R/D", "0900-1800", "1300-2200", "0900-1800"],
+            "Shauna": ["0545-1445", "0900-1800", "R/D", "R/D", "1300-2200", "1300-2200", "0900-1800"]
+          }
+        },
+        {
+          label: "WB 11 Jan (WE 17 Jan)",
+          dates: ["11 Jan", "12 Jan", "13 Jan", "14 Jan", "15 Jan", "16 Jan", "17 Jan"],
+          carpark: {
+            "I Trenerry": ["0945-1845", "1030-1930", "0930-1830", "R/D", "R/D", "0600-1500", "0800-1700"],
+            "L Burns": ["0545-1445", "0600-1500", "0620-1520", "0600-1500", "0620-1520", "R/D", "R/D"],
+            "R Turner": ["R/D", "R/D", "1030-1930", "1030-1930", "1330-2230", "1330-2230", "0930-1830"],
+            "M Croarkin": ["R/D", "0600-1700", "0620-1720", "0600-1700", "0620-1720", "R/D", "R/D"],
+            "F Gituma": ["0545-1445", "0600-1500", "0620-1520", "R/D", "R/D", "0600-1500", "0800-1700"],
+            "J Bastow": ["L/D", "L/D", "A/L", "A/L", "A/L", "R/D", "R/D"],
+            "P Howe": ["R/D", "R/D", "1030-1830", "0600-1500", "1045-1945", "A/L", "A/L"],
+            "G Mitchell": ["R/D", "A/L", "A/L", "A/L", "A/L", "R/D", "R/D"],
+            "L MacDonald": ["0945-1845", "0945-1845", "R/D", "R/D", "0620-1520", "0600-1500", "0800-1700"],
+            "C Burns": ["0545-1445", "A/L", "A/L", "A/L", "A/L", "A/L", "A/L"],
+            "S Burke": ["0900-1800", "0900-1800", "A/L", "A/L", "R/D", "R/D", "R/D"],
+            "S Telford": ["R/D", "R/D", "0620-1520", "0930-1830", "1330-2230", "1330-2230", "0930-1830"],
+            "M MacDonald": ["0930-1830", "R/D", "R/D", "R/D", "1250-2150", "1250-2150", "0850-1750"],
+            "A Mair": ["0630-1530", "R/D", "0945-1845", "0945-1845", "0830-1730", "R/D", "R/D"],
+            "K McLeod": ["R/D", "A/L", "R/D", "R/D", "0620-1420", "0600-1600", "0800-1700"],
+            "J Soutar-Imrie": ["0545-1445", "0815-1715", "R/D", "0600-1500", "0620-1520", "R/D", "R/D"],
+            "M Madej": ["0930-1830", "0930-1830", "0930-1830", "0930-1830", "R/D", "R/D", "R/D"],
+            "D Buchanan": ["0930-1930", "0815-1900", "0830-1900", "R/D", "R/D", "0600-1700", "0800-1845"],
+            "A MacPhail": ["0545-1645", "0600-1700", "0620-1620", "0600-1700", "0620-1620", "R/D", "R/D"],
+            "D MacDonald": ["0730-1630", "0730-1630", "0730-1630", "0730-1630", "0730-1630", "R/D", "R/D"]
+          },
+          office: {
+            "Jenna": ["R/D", "R/D", "0900-1500", "0600-1500", "R/D", "0600-1500", "0800-1700"],
+            "Chloe": ["R/D", "0600-1500", "0900-1800", "0700-1600", "R/D", "A/L", "A/L"],
+            "Evie": ["0545-1445", "0600-1500", "0615-1515", "A/L", "A/L", "R/D", "R/D"],
+            "Cara": ["R/D", "0900-1800", "0900-1800", "0900-1800", "R/D", "A/L", "A/L"],
+            "Ellie": ["R/D", "R/D", "R/D", "R/D", "0615-1515", "0600-1500", "0800-1700"],
+            "Carron": ["0900-1500", "0900-1500", "0900-1500", "0900-1500", "0615-1515", "R/D", "R/D"],
+            "Lauranne": ["R/D", "A/L", "0615-1515", "0600-1500", "R/D", "1300-2200", "0900-1800"],
+            "Rowen": ["0545-1445", "0900-1800", "0900-1800", "0900-1800", "A/L", "R/D", "R/D"],
+            "Rachael": ["0615-1515", "R/D", "R/D", "0900-1800", "A/L", "R/D", "R/D"],
+            "Corrie": ["0845-1745", "R/D", "R/D", "R/D", "1300-2200", "1300-2200", "0900-1800"],
+            "Rosie": ["R/D", "0900-1800", "R/D", "R/D", "1300-2200", "0900-1800", "0830-1730"],
+            "Shauna": ["0845-1745", "0700-1600", "R/D", "R/D", "0900-1800", "A/L", "A/L"]
+          }
+        }
+      ];
+
+      function getSafe(key, fallback) {
+        try {
+          var raw = localStorage.getItem(key);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        try {
+          var m = document.cookie.match(new RegExp("(?:^|; )" + key.replace(/([.$?*|{}()[\]\\/+^])/g, "\\$1") + "=([^;]*)"));
+          if (m) return JSON.parse(decodeURIComponent(m[1]));
+        } catch (e) {}
+        try {
+          if (window.name && window.name.indexOf("OBAN_STORE:") === 0) {
+            var store = JSON.parse(window.name.slice(11));
+            if (store && Object.prototype.hasOwnProperty.call(store, key)) return store[key];
+          }
+        } catch (e) {}
+        try {
+          var h = location.hash || "";
+          if (key === "oban_staff_unlocked_v1" && h.indexOf("s=1") !== -1) return true;
+          if (key === "oban_admin_unlocked_v1" && h.indexOf("a=1") !== -1) return true;
+        } catch (e) {}
+        return fallback;
+      }
+      function setSafe(key, val) {
+        var str = JSON.stringify(val);
+        try { localStorage.setItem(key, str); } catch (e) {}
+        try {
+          var exp = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toUTCString();
+          document.cookie = key + "=" + encodeURIComponent(str) + "; expires=" + exp + "; path=/; SameSite=Lax";
+        } catch (e) {}
+        try {
+          var store = {};
+          if (window.name && window.name.indexOf("OBAN_STORE:") === 0) {
+            store = JSON.parse(window.name.slice(11)) || {};
+          }
+          store[key] = val;
+          window.name = "OBAN_STORE:" + JSON.stringify(store);
+        } catch (e) {}
+        try {
+          if (key === "oban_staff_unlocked_v1" || key === "oban_admin_unlocked_v1") {
+            var sFlag = key === "oban_staff_unlocked_v1" ? !!val : !!getSafe("oban_staff_unlocked_v1", false);
+            var aFlag = key === "oban_admin_unlocked_v1" ? !!val : !!getSafe("oban_admin_unlocked_v1", false);
+            var nextHash = (sFlag ? "s=1&" : "") + (aFlag ? "a=1" : "");
+            nextHash = nextHash.replace(/&$/, "");
+            if (history && history.replaceState) {
+              history.replaceState(null, "", nextHash ? ("#" + nextHash) : location.pathname + location.search);
+            } else {
+              location.hash = nextHash;
+            }
+          }
+        } catch (e) {}
+      }
+      function mergeEmailLists(a, b) {
+        var out = [], seen = {};
+        function addList(list) {
+          if (!Array.isArray(list)) return;
+          for (var i = 0; i < list.length; i++) {
+            var em = String(list[i] || "").trim().toLowerCase();
+            if (em && em.indexOf("@") !== -1 && !seen[em]) { seen[em] = true; out.push(em); }
+          }
+        }
+        addList(a); addList(b);
+        return out;
+      }
+      var toastTimer = null;
+      function toast(msg) {
+        var el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.style.display = "block";
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.style.display = "none"; }, 2600);
+      }
+      function saveCloud(patch) {
+        if (typeof window.__saveCloudState === "function") window.__saveCloudState(patch);
+      }
+
+      var state = {
+        tab: "sailings",
+        weekIndex: 3,
+        dayIndex: (new Date().getDay() + 6) % 7,
+        routeFilter: "ALL",
+        hidePast: false,
+        staffSearch: "",
+        staffUnlocked: getSafe("oban_staff_unlocked_v1", false),
+        adminUnlocked: getSafe("oban_admin_unlocked_v1", false),
+        myStaffKey: getSafe("oban_my_staff_key_v1", ""),
+        showOffDuty: true,
+        notes: getSafe("oban_notes_v2", ""),
+        disruption: getSafe("oban_disruption_v1", ""),
+        vessels: Object.assign({}, VESSELS, getSafe("oban_vessels_v1", {})),
+        vesselOverrides: getSafe("oban_vessel_overrides_v1", {}),
+        timeOverrides: getSafe("oban_time_overrides_v1", {}),
+        cancelledSailings: getSafe("oban_cancelled_sailings_v1", {}),
+        extraSailings: getSafe("oban_extra_sailings_v1", {}),
+        shiftOverrides: getSafe("oban_shift_overrides_v1", {}),
+        auditLog: getSafe("oban_audit_log_v1", []),
+        emails: getSafe("oban_staff_emails_v1", []),
+        views: getSafe("oban_views_v1", 0),
+        adminAlertEmail: getSafe("oban_admin_alert_email_v1", ""),
+        emailjsConfig: getSafe("oban_emailjs_config_v1", { serviceId: "", templateId: "", publicKey: "", rotaUrl: "" }),
+        emailSending: false,
+        lastUpdated: getSafe("oban_last_updated_v1", ""),
+        syncStatus: window.__cloudSyncStatus || "connecting",
+        syncDetail: window.__cloudSyncDetail || "",
+        lastSyncError: "",
+        selectedSailings: [],
+        vesselModal: null,
+        cancelModal: null,
+        timeModal: null,
+        addSailingModal: false,
+        editModal: null,
+        customWeeks: getSafe("oban_custom_weeks_v1", {}),
+        deletedWeeks: getSafe("oban_deleted_weeks_v1", {}),
+        rotaImport: { dept: "carpark", mode: "existing", weekLabel: "", datesText: "", status: "", busy: false, parsed: null },
+        weather: { loading: true, error: false, temp: null, wind: null, gusts: null, code: null }
+      };
+
+      function weatherDesc(code) {
+        if (code === 0) return "☀️ Clear";
+        if (code <= 3) return "⛅ Partly Cloudy";
+        if (code === 45 || code === 48) return "🌫️ Fog";
+        if (code >= 51 && code <= 67) return "🌧️ Rain";
+        if (code >= 71 && code <= 77) return "❄️ Snow";
+        if (code >= 80 && code <= 82) return "🌦️ Showers";
+        if (code >= 95) return "⛈️ Thunderstorm";
+        return "🌤️ Conditions";
+      }
+
+      function fetchObanWeather() {
+        var url = "https://api.open-meteo.com/v1/forecast?latitude=56.4153&longitude=-5.4718&current=temperature_2m,wind_speed_10m,wind_gusts_10m,weather_code&wind_speed_unit=mph";
+        fetch(url).then(function (r) { return r.json(); }).then(function (data) {
+          var c = data && data.current;
+          if (!c) throw new Error("No weather data");
+          state.weather = {
+            loading: false,
+            error: false,
+            temp: Math.round(c.temperature_2m),
+            wind: Math.round(c.wind_speed_10m),
+            gusts: Math.round(c.wind_gusts_10m),
+            code: c.weather_code
+          };
+          render();
+        }).catch(function () {
+          state.weather = { loading: false, error: true };
+          render();
+        });
+      }
+      fetchObanWeather();
+
+      function formatCountdown(minsAway) {
+        if (minsAway <= 0) return "Now";
+        if (minsAway < 60) return "in " + minsAway + "m";
+        var h = Math.floor(minsAway / 60);
+        var m = minsAway % 60;
+        return "in " + h + "h" + (m ? " " + m + "m" : "");
+      }
+
+      function findNextSailing(list, dir, dateLabel, dayName, nowMins) {
+        for (var i = 0; i < list.length; i++) {
+          var s = list[i];
+          if (getCancelledMessage(dateLabel, dir, s.t, s.r)) continue;
+          var k = sailingKey(dateLabel, dir, s.t, s.r);
+          var eff = extractSortTime((state.timeOverrides && state.timeOverrides[k]) || s.t);
+          if (eff === "99:99") continue;
+          var p = eff.split(":");
+          var mins = parseInt(p[0], 10) * 60 + parseInt(p[1], 10);
+          if (mins >= nowMins) {
+            return {
+              t: eff,
+              r: s.r,
+              v: (state.vesselOverrides && state.vesselOverrides[k]) || s.v || getDefaultVessel(dayName, dir, s.t, s.r),
+              away: mins - nowMins
+            };
+          }
+        }
+        return null;
+      }
+
+      function renderWeatherAndTide() {
+        var w = state.weather || {};
+        var weatherHtml = w.loading
+          ? '<span>🌊 Loading Oban weather…</span>'
+          : (w.error
+            ? '<span>🌤️ Oban weather unavailable</span>'
+            : '<span>' + weatherDesc(w.code) + ' · <strong>' + w.temp + '°C</strong> · Wind <strong>' + w.wind + ' mph</strong> (gusts <strong>' + w.gusts + ' mph</strong>)</span>');
+        return '<div class="weather-strip">' +
+          weatherHtml +
+          '<a href="https://www.tidetimes.org.uk/oban-tide-times" target="_blank" rel="noopener" style="color:#1e40af;text-decoration:underline;white-space:nowrap;">🌊 Oban Tide Times ↗</a>' +
+        '</div>';
+      }
+
+      function renderNextSailingsStrip(dayData, dateLabel, dayName, nowMins) {
+        var nextDep = findNextSailing(dayData.deps || [], "deps", dateLabel, dayName, nowMins);
+        var nextArr = findNextSailing(dayData.arrs || [], "arrs", dateLabel, dayName, nowMins);
+        function card(label, item) {
+          if (!item) {
+            return '<div class="mini-card"><div class="mini-card-label">' + label + '</div><div class="mini-card-main" style="color:var(--muted);font-size:13px;">No more scheduled today</div></div>';
+          }
+          return '<div class="mini-card">' +
+            '<div class="mini-card-label">' + label + '</div>' +
+            '<div class="mini-card-main">' +
+              '<span>' + item.t + '</span>' +
+              '<span class="route-pill ' + routeClass(item.r) + '">' + item.r + '</span>' +
+              '<span class="countdown-pill">' + formatCountdown(item.away) + '</span>' +
+            '</div>' +
+            '<div style="font-size:11px;color:var(--muted);font-weight:700;">' + item.v + '</div>' +
+          '</div>';
+        }
+        return '<div class="info-strip">' + card("Next Departure", nextDep) + card("Next Arrival", nextArr) + '</div>';
+      }
+
+      window.__notifySyncError = function (code) {
+        state.lastSyncError = code || "unknown";
+        toast("Cloud save failed (" + state.lastSyncError + ")");
+      };
+
+      window.__setSyncStatus = function (status, detail) {
+        state.syncStatus = status;
+        state.syncDetail = detail || "";
+        var el = document.getElementById("syncStatusText");
+        if (el) el.innerHTML = syncLabel(status, detail);
+      };
+
+      function syncLabel(status, detail) {
+        if (status === "synced") return "Live sync: Connected";
+        if (status === "saving") return "Live sync: Saving…";
+        if (status === "queued") return "Live sync: Queued (signing in…)";
+        if (status === "error") return 'Live sync: Blocked (' + (detail || "check rules") + ') · <span class="sync-retry" onclick="window.__retryCloudSync && window.__retryCloudSync()">Retry</span>';
+        return "Live sync: Connecting…";
+      }
+
+      function applyOverrides() {
+        var cw = state.customWeeks || {};
+        var dw = state.deletedWeeks || {};
+        Object.keys(cw).forEach(function (label) {
+          if (dw[label] === "all") return;
+          var item = cw[label];
+          if (!item || !item.dates) return;
+          var found = null;
+          for (var i = 0; i < INITIAL_WEEKS.length; i++) {
+            if (INITIAL_WEEKS[i].label === label) { found = INITIAL_WEEKS[i]; break; }
+          }
+          if (!found) {
+            found = { label: label, dates: item.dates.slice(0, 7), carpark: {}, office: {} };
+            INITIAL_WEEKS.push(found);
+          }
+          if (item.carpark) found.carpark = Object.assign({}, found.carpark, item.carpark);
+          if (item.office) found.office = Object.assign({}, found.office, item.office);
+        });
+        for (var dIdx = INITIAL_WEEKS.length - 1; dIdx >= 0; dIdx--) {
+          var wkItem = INITIAL_WEEKS[dIdx];
+          var delFlag = dw[wkItem.label];
+          if (delFlag === "all") {
+            INITIAL_WEEKS.splice(dIdx, 1);
+          } else if (delFlag && typeof delFlag === "object") {
+            if (delFlag.carpark) wkItem.carpark = {};
+            if (delFlag.office) wkItem.office = {};
+            var hasCarpark = wkItem.carpark && Object.keys(wkItem.carpark).length > 0;
+            var hasOffice = wkItem.office && Object.keys(wkItem.office).length > 0;
+            if (!hasCarpark && !hasOffice && INITIAL_WEEKS.length > 1) {
+              INITIAL_WEEKS.splice(dIdx, 1);
+            }
+          }
+        }
+        if (state.weekIndex >= INITIAL_WEEKS.length) {
+          state.weekIndex = Math.max(0, INITIAL_WEEKS.length - 1);
+        }
+        var ov = state.shiftOverrides || {};
+        Object.keys(ov).forEach(function (k) {
+          var parts = k.split("|");
+          if (parts.length !== 4) return;
+          var wi = parseInt(parts[0], 10), dept = parts[1], person = parts[2], di = parseInt(parts[3], 10);
+          if (INITIAL_WEEKS[wi] && INITIAL_WEEKS[wi][dept] && INITIAL_WEEKS[wi][dept][person]) {
+            INITIAL_WEEKS[wi][dept][person][di] = ov[k];
+          }
+        });
+      }
+      applyOverrides();
+
+      window.__applyCloudState = function (data) {
+        if (!data || typeof data !== "object") return;
+        if (typeof data.notes === "string") { state.notes = data.notes; setSafe("oban_notes_v2", data.notes); }
+        if (typeof data.disruption === "string") { state.disruption = data.disruption; setSafe("oban_disruption_v1", data.disruption); }
+        if (data.vessels && typeof data.vessels === "object") { state.vessels = Object.assign({}, VESSELS, data.vessels); setSafe("oban_vessels_v1", state.vessels); }
+        if (data.vesselOverrides && typeof data.vesselOverrides === "object") { state.vesselOverrides = Object.assign({}, data.vesselOverrides); setSafe("oban_vessel_overrides_v1", state.vesselOverrides); }
+        if (data.timeOverrides && typeof data.timeOverrides === "object") { state.timeOverrides = Object.assign({}, data.timeOverrides); setSafe("oban_time_overrides_v1", state.timeOverrides); }
+        if (data.cancelledSailings && typeof data.cancelledSailings === "object") { state.cancelledSailings = Object.assign({}, data.cancelledSailings); setSafe("oban_cancelled_sailings_v1", state.cancelledSailings); }
+        if (data.extraSailings && typeof data.extraSailings === "object") { state.extraSailings = Object.assign({}, data.extraSailings); setSafe("oban_extra_sailings_v1", state.extraSailings); }
+        if (data.deletedWeeks && typeof data.deletedWeeks === "object") { state.deletedWeeks = Object.assign({}, data.deletedWeeks); setSafe("oban_deleted_weeks_v1", state.deletedWeeks); applyOverrides(); }
+        if (data.shiftOverrides && typeof data.shiftOverrides === "object") { state.shiftOverrides = Object.assign({}, data.shiftOverrides); setSafe("oban_shift_overrides_v1", state.shiftOverrides); applyOverrides(); }
+        if (data.customWeeks && typeof data.customWeeks === "object") { state.customWeeks = Object.assign({}, data.customWeeks); setSafe("oban_custom_weeks_v1", state.customWeeks); applyOverrides(); }
+        if (Array.isArray(data.auditLog)) { state.auditLog = data.auditLog.slice(0, 60); setSafe("oban_audit_log_v1", state.auditLog); }
+        if (Array.isArray(data.emails)) { state.emails = mergeEmailLists(state.emails, data.emails); setSafe("oban_staff_emails_v1", state.emails); }
+        if (typeof data.views === "number") { state.views = data.views; setSafe("oban_views_v1", data.views); }
+        if (typeof data.adminAlertEmail === "string") { state.adminAlertEmail = data.adminAlertEmail; setSafe("oban_admin_alert_email_v1", data.adminAlertEmail); }
+        if (data.emailjsConfig && typeof data.emailjsConfig === "object") {
+          state.emailjsConfig = Object.assign({ serviceId: "", templateId: "", publicKey: "", rotaUrl: "" }, data.emailjsConfig);
+          setSafe("oban_emailjs_config_v1", state.emailjsConfig);
+        }
+        if (typeof data.lastUpdated === "string") { state.lastUpdated = data.lastUpdated; setSafe("oban_last_updated_v1", data.lastUpdated); }
+        render();
+      };
+
+      function formatLastUpdated(iso) {
+        if (!iso) return "Not yet updated";
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return iso;
+        return d.toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+      }
+
+      function recordChange(patch, summary) {
+        var nowIso = new Date().toISOString();
+        state.lastUpdated = nowIso;
+        setSafe("oban_last_updated_v1", nowIso);
+        if (summary) {
+          state.auditLog = [{ at: nowIso, msg: summary }].concat(state.auditLog || []).slice(0, 60);
+          setSafe("oban_audit_log_v1", state.auditLog);
+          patch = Object.assign({}, patch, { auditLog: state.auditLog });
+        }
+        saveCloud(Object.assign({}, patch, { lastUpdated: nowIso }));
+      }
+
+      function getDateYear(label) {
+        var parts = String(label || "").trim().split(" ");
+        var month = parts[1] || "";
+        return month === "Dec" ? 2026 : 2027;
+      }
+
+      function parseDateLabelToDate(label) {
+        var parts = String(label || "").trim().split(" ");
+        var day = parseInt(parts[0], 10);
+        var monMap = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
+        var mon = monMap[parts[1]];
+        if (isNaN(day) || typeof mon === "undefined") return null;
+        return new Date(getDateYear(label), mon, day);
+      }
+
+      function pad2(n) { return String(n).padStart(2, "0"); }
+
+      function formatIcsDate(d) {
+        return d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate());
+      }
+
+      function formatIcsDateTime(d, hhmm) {
+        return formatIcsDate(d) + "T" + hhmm.slice(0, 2) + hhmm.slice(2, 4) + "00";
+      }
+
+      function downloadStaffIcs(deptKey, personName) {
+        var wk = INITIAL_WEEKS[state.weekIndex] || INITIAL_WEEKS[3];
+        var shifts = (wk[deptKey] && wk[deptKey][personName]) || [];
+        if (!shifts.length) { toast("No shifts found for " + personName); return; }
+
+        var deptLabel = deptKey === "office" ? "Office" : "Car Park / Pier";
+        var lines = [
+          "BEGIN:VCALENDAR",
+          "VERSION:2.0",
+          "PRODID:-//Oban Ferry Terminal//Rota//EN",
+          "CALSCALE:GREGORIAN",
+          "METHOD:PUBLISH"
+        ];
+
+        for (var i = 0; i < shifts.length; i++) {
+          var raw = String(shifts[i] || "").trim();
+          var upper = raw.toUpperCase();
+          var dateObj = parseDateLabelToDate(wk.dates[i]);
+          if (!dateObj || !raw) continue;
+
+          var uid = "oban-" + state.weekIndex + "-" + i + "-" + personName.replace(/[^a-z0-9]/gi, "") + "@obanrota";
+          var match = raw.match(/\b(\d{4})\s*-\s*(\d{4})\b/);
+
+          lines.push("BEGIN:VEVENT");
+          lines.push("UID:" + uid);
+          lines.push("DTSTAMP:" + formatIcsDate(new Date()) + "T120000Z");
+
+          if (match) {
+            lines.push("DTSTART:" + formatIcsDateTime(dateObj, match[1]));
+            lines.push("DTEND:" + formatIcsDateTime(dateObj, match[2]));
+            lines.push("SUMMARY:Oban Rota (" + deptLabel + "): " + raw);
+          } else {
+            var nextDay = new Date(dateObj.getTime());
+            nextDay.setDate(nextDay.getDate() + 1);
+            lines.push("DTSTART;VALUE=DATE:" + formatIcsDate(dateObj));
+            lines.push("DTEND;VALUE=DATE:" + formatIcsDate(nextDay));
+            var label = (upper === "R/D" || upper === "L/D") ? "Rest / Lieu Day (" + raw + ")"
+              : (upper === "A/L" ? "Annual Leave (A/L)" : raw);
+            lines.push("SUMMARY:Oban Rota (" + deptLabel + "): " + label);
+          }
+
+          lines.push("LOCATION:Oban Ferry Terminal");
+          lines.push("DESCRIPTION:" + personName + " - " + wk.label + " (" + FULL_DAYS[i] + " " + wk.dates[i] + ")");
+          lines.push("END:VEVENT");
+        }
+
+        lines.push("END:VCALENDAR");
+        var blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "oban-rota-" + personName.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + wk.dates[0].toLowerCase().replace(/\s+/g, "-") + ".ics";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        toast("Downloaded " + personName + "'s rota (.ics)");
+      }
+
+      function renderRotaTable(deptKey, title) {
+        if (!state.staffUnlocked) return renderStaffLock();
+        var wk = INITIAL_WEEKS[state.weekIndex] || INITIAL_WEEKS[3];
+        var deptObj = wk[deptKey] || {};
+        var q = (state.staffSearch || "").trim().toLowerCase();
+        var names = Object.keys(deptObj).filter(function (n) { return !q || n.toLowerCase().indexOf(q) !== -1; });
+        var allNames = Object.keys(deptObj);
+        var dlBar = allNames.length
+          ? '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px;">' +
+              '<span style="font-size:12px;font-weight:900;">📲 Save to phone calendar:</span>' +
+              '<select id="dlStaffSel" class="field">' +
+                allNames.map(function (n) { return '<option value="' + n.replace(/"/g, "&quot;") + '">' + n + '</option>'; }).join("") +
+              '</select>' +
+              '<button type="button" id="dlStaffIcsBtn" class="btn green" data-dl-dept="' + deptKey + '">Download My Rota (.ics)</button>' +
+            '</div>'
+          : '';
+        return renderNotes() +
+          '<section class="panel">' +
+            '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">' +
+              '<h2 style="margin:0;">' + title + ' — ' + wk.label + '</h2>' +
+              '<div style="display:flex;gap:6px;align-items:center;">' +
+                '<input id="staffSearchInp" type="text" class="field" placeholder="Search staff..." value="' + (state.staffSearch || "").replace(/"/g, "&quot;") + '" />' +
+                (q ? '<button type="button" id="clearStaffSearchBtn" class="btn">Clear</button>' : '') +
+              '</div>' +
+            '</div>' +
+            dlBar +
+            (names.length
+              ? '<div class="table-wrap"><table><thead><tr><th>Staff (2027 A/L &amp; L/D)</th>' +
+                  SHORT_DAYS.map(function (d, i) { return '<th>' + d + '<br><small>' + wk.dates[i] + '</small></th>'; }).join("") +
+                '</tr></thead><tbody>' +
+                  names.map(function (name) {
+                    var leave = count2027LeaveForStaff(deptKey, name);
+                    return '<tr><td style="white-space:nowrap;"><strong>' + name + '</strong>' +
+                      '<span class="leave-badges"><span class="leave-badge leave-al">A/L ' + leave.al + '</span><span class="leave-badge leave-ld">L/D ' + leave.ld + '</span></span></td>' +
+                      deptObj[name].map(function (val, di) {
+                        var upper = (val || "").toUpperCase();
+                        var cls = (val === "R/D" || val === "L/D") ? "cell-off" : ((upper === "CO" || upper === "CALL OUT") ? "cell-co" : (val === "A/L" ? "cell-al" : "cell-work"));
+                        return '<td class="' + cls + ' editable-cell" data-edit-shift="' + deptKey + '|' + name + '|' + di + '" style="cursor:pointer;white-space:nowrap;">' + val + '</td>';
+                      }).join("") +
+                    '</tr>';
+                  }).join("") +
+                '</tbody></table></div>'
+              : '<p style="color:var(--muted);">No rota rows match.</p>') +
+          '</section>';
+      }
+
+      function count2027LeaveForStaff(deptKey, personName) {
+        var al = 0, ld = 0;
+        for (var wi = 0; wi < INITIAL_WEEKS.length; wi++) {
+          var wk = INITIAL_WEEKS[wi];
+          var shifts = (wk[deptKey] && wk[deptKey][personName]) || [];
+          for (var di = 0; di < shifts.length; di++) {
+            var dateLabel = (wk.dates && wk.dates[di]) || "";
+            if (getDateYear(dateLabel) < 2027) continue;
+            var code = String(shifts[di] || "").trim().toUpperCase();
+            if (code === "A/L") al++;
+            else if (code === "L/D") ld++;
+          }
+        }
+        return { al: al, ld: ld };
+      }
+
+      function routeClass(r) {
+        if (r === "Mull") return "r-mull";
+        if (r === "Coll & Tiree") return "r-coll";
+        if (r === "Barra") return "r-barra";
+        if (r === "Colonsay") return "r-colonsay";
+        if (r === "Lochboisdale") return "r-lochboisdale";
+        return "r-lismore";
+      }
+
+      function vesselClass(v) {
+        var name = (v || "").toLowerCase();
+        if (name.indexOf("loch frisa") !== -1) return "v-loch-frisa";
+        if (name.indexOf("isle of mull") !== -1) return "v-isle-of-mull";
+        if (name.indexOf("clansman") !== -1) return "v-clansman";
+        if (name.indexOf("isle of lewis") !== -1) return "v-isle-of-lewis";
+        if (name.indexOf("finlaggan") !== -1) return "v-finlaggan";
+        if (name.indexOf("loch striven") !== -1) return "v-loch-striven";
+        if (name.indexOf("lord of the isles") !== -1) return "v-lord-of-the-isles";
+        return "";
+      }
+
+      function extractSortTime(val) {
+        var str = String(val || "").trim();
+        var m = str.match(/(\d{1,2}):(\d{2})/);
+        if (m) return m[1].padStart(2, "0") + ":" + m[2];
+        var m2 = str.match(/\b(\d{4})\b/);
+        if (m2) return m2[1].slice(0, 2) + ":" + m2[1].slice(2, 4);
+        return "99:99";
+      }
+
+      function sailingKey(dateLabel, dir, t, r) {
+        return dateLabel + "|" + dir + "|" + t + "|" + r;
+      }
+
+      function getCancelledMessage(dateLabel, dir, t, r) {
+        var map = state.cancelledSailings || {};
+        return map[sailingKey(dateLabel, dir, t, r)] || "";
+      }
+
+      function getDefaultVessel(dayName, dir, t, r) {
+        if (r === "Mull" && dir === "deps" && (t === "08:25" || t === "14:05" || t === "17:45")) return "MV Loch Frisa";
+        if (r === "Mull" && dir === "arrs" && (t === "07:30" || t === "13:40" || t === "16:35")) return "MV Loch Frisa";
+        if (r === "Mull" && dir === "arrs" && t === "17:50") return "MV Isle of Mull";
+        if (dayName === "Monday" && r === "Colonsay") return "MV Isle of Mull";
+        if (r === "Colonsay" && dayName !== "Saturday") return "MV Clansman";
+        if (dayName === "Monday" && r === "Mull" && dir === "deps" && t === "15:50") return "MV Clansman";
+        if ((dayName === "Friday" || dayName === "Saturday") && r === "Mull" && dir === "arrs" && t === "20:15") return "MV Loch Frisa";
+        if ((dayName === "Friday" || dayName === "Saturday") && r === "Mull" && dir === "deps" && t === "21:50") return "MV Loch Frisa";
+        return (state.vessels && state.vessels[r]) || VESSELS[r] || "";
+      }
+
+      function getDaySailings(dayName, dateLabel) {
+        if (dateLabel === "1 Jan") {
+          var nyDeps = [], nyArrs = [];
+          var nyExtras = (state.extraSailings && state.extraSailings[dateLabel]) || [];
+          nyExtras.forEach(function (ex) {
+            var item = { t: ex.t, r: ex.r, v: ex.v || "", note: ex.note || "", extra: true, id: ex.id };
+            if (ex.dir === "arrs") nyArrs.push(item);
+            else nyDeps.push(item);
+          });
+          return { deps: nyDeps, arrs: nyArrs };
+        }
+        var base = SAILINGS[dayName] || { deps: [], arrs: [] };
+        var deps = (base.deps || []).map(function (s) {
+          return { t: s.t, r: s.r, v: s.v || "", note: s.note || "" };
+        });
+        var arrs = (base.arrs || []).map(function (s) {
+          return { t: s.t, r: s.r, v: s.v || "", note: s.note || "" };
+        });
+        var extras = (state.extraSailings && state.extraSailings[dateLabel]) || [];
+        extras.forEach(function (ex) {
+          var item = { t: ex.t, r: ex.r, v: ex.v || "", note: ex.note || "", extra: true, id: ex.id };
+          if (ex.dir === "arrs") arrs.push(item);
+          else deps.push(item);
+        });
+        function sortByEffectiveTime(dir) {
+          return function (a, b) {
+            var ka = sailingKey(dateLabel, dir, a.t, a.r);
+            var kb = sailingKey(dateLabel, dir, b.t, b.r);
+            var ta = extractSortTime((state.timeOverrides && state.timeOverrides[ka]) || a.t);
+            var tb = extractSortTime((state.timeOverrides && state.timeOverrides[kb]) || b.t);
+            if (ta !== tb) return ta.localeCompare(tb);
+            return String(a.r || "").localeCompare(String(b.r || ""));
+          };
+        }
+        deps.sort(sortByEffectiveTime("deps"));
+        arrs.sort(sortByEffectiveTime("arrs"));
+        return { deps: deps, arrs: arrs };
+      }
+
+      function renderDisruption() {
+        if (!state.disruption) return "";
+        return '<div class="disruption-banner">⚠️ SERVICE UPDATE: ' + state.disruption.replace(/</g, "&lt;") + '</div>';
+      }
+      function renderNotes() {
+        if (!state.notes) return "";
+        return '<div class="notes-banner"><strong>📌 Staff Notes:</strong> ' + state.notes.replace(/</g, "&lt;") + '</div>';
+      }
+
+      function renderStaffLock() {
+        return '<section class="panel" style="text-align:center;max-width:420px;margin:20px auto;">' +
+          '<div style="font-size:34px;">🔒</div>' +
+          '<h2 style="margin:8px 0 4px;">Staff Area</h2>' +
+          '<div style="font-size:13px;color:var(--muted);margin-bottom:12px;">Enter the Staff PIN to view rotas &amp; who is on shift.</div>' +
+          '<input id="staffPinInp" type="password" inputmode="numeric" maxlength="6" class="field" placeholder="••••••" style="width:100%;text-align:center;font-size:20px;letter-spacing:6px;margin-bottom:10px;" />' +
+          '<button type="button" id="unlockStaffBtn" class="btn navy" style="width:100%;justify-content:center;">Unlock Staff Area</button>' +
+        '</section>';
+      }
+
+      function shiftTimeBucket(val) {
+        var m = String(val || "").match(/\b(\d{2})(\d{2})\s*-/);
+        if (!m) return "shift-day";
+        var mins = parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+        if (mins < 8 * 60) return "shift-early";
+        if (mins >= 12 * 60) return "shift-late";
+        return "shift-day";
+      }
+
+      function renderOnShift() {
+        if (!state.staffUnlocked) return renderStaffLock();
+        var wk = INITIAL_WEEKS[state.weekIndex] || INITIAL_WEEKS[3];
+        var di = state.dayIndex;
+        var dateLabel = wk.dates[di] || "";
+        var dayName = FULL_DAYS[di];
+        var cpObj = wk.carpark || {};
+        var offObj = wk.office || {};
+
+        function isOffCode(val) {
+          var u = String(val || "").trim().toUpperCase();
+          return !u || u === "R/D" || u === "L/D" || u === "A/L" || u === "HG";
+        }
+
+        var cpOn = [], cpOff = [], offOn = [], offOff = [];
+        Object.keys(cpObj).forEach(function (n) {
+          var v = (cpObj[n] && cpObj[n][di]) || "";
+          if (isOffCode(v)) cpOff.push({ name: n, val: v || "R/D" });
+          else cpOn.push({ name: n, val: v });
+        });
+        Object.keys(offObj).forEach(function (n) {
+          var v = (offObj[n] && offObj[n][di]) || "";
+          if (isOffCode(v)) offOff.push({ name: n, val: v || "R/D" });
+          else offOn.push({ name: n, val: v });
+        });
+
+        var allStaffOptions = [];
+        Object.keys(cpObj).forEach(function (n) { allStaffOptions.push({ key: "carpark|" + n, label: n + " (Car Park)" }); });
+        Object.keys(offObj).forEach(function (n) { allStaffOptions.push({ key: "office|" + n, label: n + " (Office)" }); });
+
+        var myHtml = "";
+        if (state.myStaffKey) {
+          var mp = state.myStaffKey.split("|");
+          var mDept = mp[0], mName = mp.slice(1).join("|");
+          var mShifts = (wk[mDept] && wk[mDept][mName]) || [];
+          if (mShifts.length) {
+            myHtml = '<div style="margin-top:10px;" class="table-wrap"><table><thead><tr>' +
+              SHORT_DAYS.map(function (d, i) { return '<th>' + d + '<br><small>' + wk.dates[i] + '</small></th>'; }).join("") +
+              '</tr></thead><tbody><tr>' +
+              mShifts.map(function (v) {
+                var u = String(v || "").toUpperCase();
+                var cls = (u === "R/D" || u === "L/D") ? "cell-off" : (u === "A/L" ? "cell-al" : ((u === "CO" || u === "CALL OUT") ? "cell-co" : "cell-work"));
+                return '<td class="' + cls + '" style="white-space:nowrap;">' + v + '</td>';
+              }).join("") +
+              '</tr></tbody></table></div>';
+          }
+        }
+
+        function cardList(list) {
+          if (!list.length) return '<p style="color:var(--muted);font-size:13px;margin:4px 0;">None scheduled.</p>';
+          return '<div class="shift-grid">' + list.map(function (it) {
+            return '<div class="shift-card ' + shiftTimeBucket(it.val) + '"><strong>' + it.name.replace(/</g, "&lt;") + '</strong><span>' + String(it.val).replace(/</g, "&lt;") + '</span></div>';
+          }).join("") + '</div>';
+        }
+
+        function offList(list) {
+          if (!list.length) return '<p style="color:var(--muted);font-size:13px;margin:4px 0;">None off.</p>';
+          return '<div class="shift-grid">' + list.map(function (it) {
+            var u = String(it.val || "").toUpperCase();
+            var cls = u === "A/L" ? "cell-al" : "cell-off";
+            return '<div class="shift-card ' + cls + '" style="border-left-color:#94a3b8;"><strong>' + it.name.replace(/</g, "&lt;") + '</strong><span>' + String(it.val).replace(/</g, "&lt;") + '</span></div>';
+          }).join("") + '</div>';
+        }
+
+        return renderNotes() +
+          '<section class="panel">' +
+            '<h3 style="margin:0 0 8px;">⭐ My Shifts (' + wk.label + ')</h3>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
+              '<select id="myStaffSel" class="field" style="flex:1;min-width:190px;">' +
+                '<option value="">— Pick your name —</option>' +
+                allStaffOptions.map(function (o) { return '<option value="' + o.key.replace(/"/g, "&quot;") + '" ' + (state.myStaffKey === o.key ? "selected" : "") + '>' + o.label.replace(/</g, "&lt;") + '</option>'; }).join("") +
+              '</select>' +
+              (state.myStaffKey ? '<button type="button" id="myShiftsIcsBtn" class="btn green">Download .ics</button><button type="button" id="clearMyStaffBtn" class="btn">Clear</button>' : '') +
+            '</div>' +
+            myHtml +
+          '</section>' +
+          '<section class="panel">' +
+            '<h2 style="margin:0 0 10px;">👥 Who\'s On Shift — ' + dayName + ' (' + dateLabel + ')</h2>' +
+            '<div style="margin-bottom:12px;"><div style="margin-bottom:6px;"><span class="dept-badge dept-carpark">🚗 Car Park / Pier (' + cpOn.length + ')</span></div>' + cardList(cpOn) + '</div>' +
+            '<div><div style="margin-bottom:6px;"><span class="dept-badge dept-office">🏢 Office (' + offOn.length + ')</span></div>' + cardList(offOn) + '</div>' +
+          '</section>' +
+          '<section class="panel">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:' + (state.showOffDuty ? "10px" : "0") + ';">' +
+              '<h3 style="margin:0;">🔄 Off-Duty / Cover Pool (' + (cpOff.length + offOff.length) + ')</h3>' +
+              '<button type="button" id="toggleOffDutyBtn" class="btn">' + (state.showOffDuty ? "Hide Off-Duty Pool" : "Show Off-Duty Pool") + '</button>' +
+            '</div>' +
+            (state.showOffDuty
+              ? '<div style="margin-bottom:12px;"><div style="margin-bottom:6px;"><span class="dept-badge dept-carpark">🚗 Car Park / Pier (' + cpOff.length + ')</span></div>' + offList(cpOff) + '</div>' +
+                '<div><div style="margin-bottom:6px;"><span class="dept-badge dept-office">🏢 Office (' + offOff.length + ')</span></div>' + offList(offOff) + '</div>'
+              : '') +
+          '</section>';
+      }
+
+      function renderSailings() {
+        var wk = INITIAL_WEEKS[state.weekIndex] || INITIAL_WEEKS[3];
+        var dateLabel = wk.dates[state.dayIndex] || "";
+        var dayName = FULL_DAYS[state.dayIndex];
+        var isNewYear = dateLabel === "1 Jan";
+        var now = new Date();
+        var nowMins = now.getHours() * 60 + now.getMinutes();
+        var routes = ["ALL", "Mull", "Coll & Tiree", "Barra", "Colonsay", "Lochboisdale", "Lismore"];
+        var dayData = getDaySailings(dayName, dateLabel);
+
+        function filterList(list) {
+          return list.filter(function (s) {
+            if (state.routeFilter !== "ALL" && s.r !== state.routeFilter) return false;
+            if (state.hidePast) {
+              var p = s.t.split(":");
+              if (parseInt(p[0], 10) * 60 + parseInt(p[1], 10) < nowMins) return false;
+            }
+            return true;
+          });
+        }
+        var deps = filterList(dayData.deps);
+        var arrs = filterList(dayData.arrs);
+
+        function renderSailingRow(s, dir) {
+          var k = sailingKey(dateLabel, dir, s.t, s.r);
+          var checked = state.selectedSailings.indexOf(k) !== -1;
+          var vName = (state.vesselOverrides && state.vesselOverrides[k]) || s.v || getDefaultVessel(dayName, dir, s.t, s.r);
+          var amended = (state.timeOverrides && state.timeOverrides[k]) || "";
+          var cancelMsg = getCancelledMessage(dateLabel, dir, s.t, s.r);
+          var isCancelled = !!cancelMsg;
+          var timeHtml = isCancelled
+            ? '<strong style="text-decoration:line-through;color:#dc2626;">' + s.t + '</strong>'
+            : (amended ? '<span style="text-decoration:line-through;color:var(--muted);font-size:12px;">' + s.t + '</span><div class="amended-box">⏱ ' + amended.replace(/</g, "&lt;") + '</div>' : '<strong>' + s.t + '</strong>');
+          var extraBadge = s.extra ? '<span style="display:inline-block;padding:1px 6px;border-radius:6px;background:#dbeafe;color:#1e40af;font-size:10px;font-weight:900;">EXTRA</span>' : '';
+          var noteHtml = s.note ? '<div style="font-size:11px;color:var(--muted);font-weight:700;margin-top:2px;">' + s.note.replace(/</g, "&lt;") + '</div>' : '';
+          var cancelHtml = isCancelled ? '<div style="margin-top:4px;padding:3px 7px;border-radius:6px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:11px;font-weight:900;">🚫 CANCELLED: ' + cancelMsg.replace(/</g, "&lt;") + '</div>' : '';
+          var delBtn = (s.extra && state.adminUnlocked) ? '<button type="button" class="pill-btn" data-del-extra="' + s.id + '" style="padding:2px 6px;font-size:10px;color:#dc2626;border-color:#fca5a5;">✕</button>' : '';
+
+          var rowBg = isCancelled ? "background:#fef2f2;" : "";
+          return '<tr style="' + rowBg + '">' +
+            '<td class="sailing-check" style="width:28px;padding-right:4px;"><input type="checkbox" data-select-sailing="' + k.replace(/"/g, "&quot;") + '" ' + (checked ? "checked" : "") + ' /></td>' +
+            '<td class="sailing-time" style="white-space:nowrap;">' + timeHtml + '</td>' +
+            '<td><span class="route-pill ' + routeClass(s.r) + '">' + s.r + '</span> ' + extraBadge +
+              (vName ? ' <button type="button" class="pill-btn vessel-tag ' + vesselClass(vName) + '" data-edit-vessel="' + dir + '|' + s.t + '|' + s.r + '" style="padding:2px 6px;font-size:10px;">' + vName.replace(/</g, "&lt;") + '</button>' : '') +
+              noteHtml + cancelHtml +
+            '</td>' +
+            '<td style="width:32px;text-align:right;">' + delBtn + '</td>' +
+          '</tr>';
+        }
+
+        return renderDisruption() +
+          renderWeatherAndTide() +
+          (isNewYear ? '<div class="notes-banner" style="background:#ecfdf5;border-color:#6ee7b7;color:#065f46;text-align:center;font-size:15px;font-weight:900;">🎉 Happy New Year! No sailings scheduled today.</div>' : '') +
+          renderNextSailingsStrip(dayData, dateLabel, dayName, nowMins) +
+          '<section class="panel">' +
+            '<div class="sailings-header" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">' +
+              '<div>' +
+                '<h2 style="margin:0;">⛴️ ' + dayName + ' (' + dateLabel + ') Sailings</h2>' +
+                (isNewYear ? '<small style="color:#065f46;font-weight:800;">🎉 Happy New Year — no sailings today</small>' : '<small style="color:var(--muted);">Tick sailings to amend time or cancel • Tap a vessel badge to edit</small>') +
+              '</div>' +
+              '<div class="sailings-actions">' +
+                '<button type="button" id="togglePastBtn" class="btn">' + (state.hidePast ? "Show All" : "Hide Past") + '</button>' +
+                '<button type="button" id="bulkTimeBtn" class="btn amber">⏱ Amend (' + state.selectedSailings.length + ')</button>' +
+                '<button type="button" id="bulkCancelBtn" class="btn red">🚫 Cancel (' + state.selectedSailings.length + ')</button>' +
+                '<button type="button" id="addSailingBtn" class="btn navy">➕ Add Sailing</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="pill-bar pill-bar-routes">' +
+              routes.map(function (r) {
+                return '<button type="button" class="pill-btn ' + (state.routeFilter === r ? "active" : "") + '" data-route="' + r + '">' + (r === "ALL" ? "All Routes" : r) + '</button>';
+              }).join("") +
+            '</div>' +
+            '<div class="two-col">' +
+              '<div><h3 style="margin:0 0 6px;">🛫 Departures (' + deps.length + ')</h3>' +
+                (deps.length ? '<div class="table-wrap"><table class="sailing-table"><tbody>' + deps.map(function (s) { return renderSailingRow(s, "deps"); }).join("") + '</tbody></table></div>' : '<p style="color:var(--muted);font-size:13px;">No departures match.</p>') +
+              '</div>' +
+              '<div><h3 style="margin:0 0 6px;">🛬 Arrivals (' + arrs.length + ')</h3>' +
+                (arrs.length ? '<div class="table-wrap"><table class="sailing-table"><tbody>' + arrs.map(function (s) { return renderSailingRow(s, "arrs"); }).join("") + '</tbody></table></div>' : '<p style="color:var(--muted);font-size:13px;">No arrivals match.</p>') +
+              '</div>' +
+            '</div>' +
+          '</section>' +
+          '<section class="panel">' +
+            '<h3 style="margin:0 0 6px;">📧 Get Email Alerts When a New Rota is Posted</h3>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+              '<input id="staffEmailInp" type="email" class="field" style="flex:1;min-width:200px;" placeholder="Enter your email address" />' +
+              '<button type="button" id="saveStaffEmailBtn" class="btn green">Sign Up</button>' +
+            '</div>' +
+          '</section>';
+      }
+
+      async function sendEmailJsAlert(customMsg) {
+        var cfg = state.emailjsConfig || {};
+        if (!cfg.serviceId || !cfg.templateId || !cfg.publicKey) {
+          toast("Fill in Service ID, Template ID & Public Key first");
+          return;
+        }
+        var emails = state.emails || [];
+        if (!emails.length) { toast("No staff emails signed up yet"); return; }
+        var wk = INITIAL_WEEKS[state.weekIndex] || INITIAL_WEEKS[3];
+        var msg = customMsg || ("New rota posted for " + wk.label);
+        state.emailSending = true;
+        render();
+        var sent = 0, failed = 0;
+        for (var i = 0; i < emails.length; i++) {
+          try {
+            var res = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                service_id: cfg.serviceId,
+                template_id: cfg.templateId,
+                user_id: cfg.publicKey,
+                template_params: {
+                  to_email: emails[i],
+                  week_label: wk.label,
+                  message: msg,
+                  rota_url: cfg.rotaUrl || "https://www.calmacrota.co.uk"
+                }
+              })
+            });
+            if (res.ok) sent++;
+            else failed++;
+          } catch (e) { failed++; }
+        }
+        state.emailSending = false;
+        toast("Emails sent: " + sent + (failed ? " (failed: " + failed + ")" : ""));
+        recordChange({}, "Sent EmailJS alert to " + sent + " staff (" + wk.label + ")");
+        render();
+      }
+
+      async function parseRotaWithGemini(promptText, base64Data, mimeType) {
+        var apiKey = "";
+        var apiUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=" + apiKey;
+        var parts = [{ text: promptText }];
+        if (base64Data && mimeType) {
+          parts.push({ inlineData: { mimeType: mimeType, data: base64Data } });
+        }
+        var payload = {
+          contents: [{ role: "user", parts: parts }],
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "OBJECT",
+              properties: {
+                weekLabel: { type: "STRING" },
+                dates: { type: "ARRAY", items: { type: "STRING" } },
+                rows: {
+                  type: "ARRAY",
+                  items: {
+                    type: "OBJECT",
+                    properties: {
+                      name: { type: "STRING" },
+                      shifts: { type: "ARRAY", items: { type: "STRING" } }
+                    },
+                    propertyOrdering: ["name", "shifts"]
+                  }
+                }
+              },
+              propertyOrdering: ["weekLabel", "dates", "rows"]
+            }
+          }
+        };
+        var res = await fetch(apiUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+        var result = await res.json();
+        var text = result && result.candidates && result.candidates[0] && result.candidates[0].content && result.candidates[0].content.parts && result.candidates[0].content.parts[0] && result.candidates[0].content.parts[0].text;
+        if (!text) throw new Error("Could not read rota from file");
+        return JSON.parse(text);
+      }
+
+      function normalizeParsedRota(parsed) {
+        var out = {};
+        var rows = (parsed && Array.isArray(parsed.rows)) ? parsed.rows : [];
+        rows.forEach(function (r) {
+          var name = String(r && r.name || "").trim();
+          if (!name) return;
+          var s = Array.isArray(r.shifts) ? r.shifts.slice(0, 7) : [];
+          while (s.length < 7) s.push("R/D");
+          out[name] = s.map(function (v) { return String(v || "R/D").trim() || "R/D"; });
+        });
+        return out;
+      }
+
+      function parseDocxHtmlTables(html) {
+        var doc = new DOMParser().parseFromString(String(html || ""), "text/html");
+        var tables = doc.querySelectorAll("table");
+        var rows = [];
+        var dates = [];
+        var weekLabel = "";
+
+        var fullText = (doc.body && doc.body.textContent) || "";
+        var wbMatch = fullText.match(/WB\s+\d{1,2}\s*[A-Za-z]*(?:\s*\(WE\s+\d{1,2}\s*[A-Za-z]*\))?/i);
+        var weMatch = fullText.match(/Week Ending:\s*(\d{1,2}(?:st|nd|rd|th)?\s+[A-Za-z]+\s+\d{4})/i);
+        if (wbMatch) weekLabel = wbMatch[0].trim();
+        else if (weMatch) weekLabel = "WE " + weMatch[1].replace(/\s+\d{4}$/, "").trim();
+
+        var dayHeaderRe = /\b(mon|tue|wed|thu|fri|sat|sun|monday|tuesday|wednesday|thursday|friday|saturday|sunday|staff|name|start|finish|tot)\b/i;
+
+        function fmtShift(start, finish) {
+          var s = String(start || "").replace(/\s+/g, "").trim();
+          var f = String(finish || "").replace(/\s+/g, "").trim();
+          if (!s && !f) return "";
+          if (/^(R\/D|L\/D|A\/L|HG|CO)$/i.test(s)) return s.toUpperCase();
+          if (s && f && s.toUpperCase() === f.toUpperCase()) return s.toUpperCase();
+          if (s && f) return s + "-" + f;
+          return s || f;
+        }
+
+        for (var ti = 0; ti < tables.length; ti++) {
+          var trs = tables[ti].querySelectorAll("tr");
+          var lastIdx = -1;
+          for (var ri = 0; ri < trs.length; ri++) {
+            var cells = Array.prototype.slice.call(trs[ri].querySelectorAll("th, td")).map(function (c) {
+              return String(c.textContent || "").replace(/\s+/g, " ").trim();
+            });
+            if (cells.length < 2) continue;
+            var first = cells[0];
+            var second = (cells[1] || "").trim();
+
+            // Oban Pier timesheet format: Rostered / Actual rows with start, finish, Tot. per day
+            if (/^rostered$/i.test(second) || (cells.length >= 16 && first && !dayHeaderRe.test(first) && !/^actual$/i.test(second))) {
+              var cleanName = first.replace(/\s+/g, " ").trim();
+              if (!cleanName) continue;
+              var shifts = [];
+              for (var d = 0; d < 7; d++) {
+                var base = 2 + d * 3;
+                var val = fmtShift(cells[base], cells[base + 1]);
+                shifts.push(val || "R/D");
+              }
+              rows.push({ name: cleanName, shifts: shifts });
+              lastIdx = rows.length - 1;
+              continue;
+            }
+            if (/^actual$/i.test(second) && lastIdx >= 0) {
+              for (var d2 = 0; d2 < 7; d2++) {
+                var base2 = 2 + d2 * 3;
+                var actualVal = fmtShift(cells[base2], cells[base2 + 1]);
+                if (actualVal) rows[lastIdx].shifts[d2] = actualVal;
+              }
+              continue;
+            }
+
+            if (!first) continue;
+
+            // Detect header row and capture dates if present
+            if (dayHeaderRe.test(first) || cells.slice(1, 8).some(function (c) { return /\b(mon|tue|wed|thu|fri|sat|sun)\b/i.test(c); })) {
+              if (!dates.length) {
+                var maybeDates = cells.slice(1, 8).map(function (c) {
+                  var dm = c.match(/\b(\d{1,2}\s+[A-Za-z]{3})\b/);
+                  return dm ? dm[1] : "";
+                });
+                if (maybeDates.filter(Boolean).length >= 5) dates = maybeDates;
+              }
+              continue;
+            }
+
+            // Simple 8-column format (e.g. Office rota)
+            var nonEmptyRest = cells.slice(1).filter(Boolean).length;
+            if (nonEmptyRest < 2) continue;
+
+            var simpleShifts = cells.slice(1, 8).map(function (v) {
+              return String(v || "R/D").replace(/\s*-\s*/g, "-").trim() || "R/D";
+            });
+            while (simpleShifts.length < 7) simpleShifts.push("R/D");
+            rows.push({ name: first, shifts: simpleShifts });
+            lastIdx = rows.length - 1;
+          }
+        }
+        return { weekLabel: weekLabel, dates: dates, rows: rows };
+      }
+
+      async function handleRotaFileUpload(file) {
+        if (!file) return;
+        var imp = state.rotaImport;
+        imp.busy = true;
+        imp.status = "Reading " + file.name + "…";
+        imp.parsed = null;
+        render();
+
+        var prompt = "Extract the weekly staff rota table from this document/image. Return JSON with weekLabel (e.g. 'WB 18 Jan (WE 24 Jan)'), dates (7 short dates like '18 Jan' from Monday to Sunday), and rows (each with staff name and 7 shift values Mon-Sun such as '0600-1500', 'R/D', 'A/L', 'L/D', 'CO'). Preserve shift times cleanly without spaces around the dash.";
+
+        try {
+          var parsed = null;
+          var lower = String(file.name || "").toLowerCase();
+          if (lower.endsWith(".docx") && window.mammoth) {
+            var arrBuf = await file.arrayBuffer();
+            var htmlRes = await window.mammoth.convertToHtml({ arrayBuffer: arrBuf });
+            parsed = parseDocxHtmlTables((htmlRes && htmlRes.value) || "");
+            if (!parsed.rows.length) {
+              throw new Error("No table rows found in Word doc. Make sure the rota is inside a Word table.");
+            }
+          } else {
+            var dataUrl = await new Promise(function (resolve, reject) {
+              var reader = new FileReader();
+              reader.onload = function () { resolve(String(reader.result || "")); };
+              reader.onerror = function () { reject(new Error("Could not read file")); };
+              reader.readAsDataURL(file);
+            });
+            var commaIdx = dataUrl.indexOf(",");
+            var base64 = commaIdx !== -1 ? dataUrl.slice(commaIdx + 1) : dataUrl;
+            var mime = file.type || "image/jpeg";
+            parsed = await parseRotaWithGemini(prompt, base64, mime);
+          }
+
+          var map = normalizeParsedRota(parsed);
+          var count = Object.keys(map).length;
+          if (!count) throw new Error("No staff rows detected in that file");
+          imp.parsed = map;
+          if (parsed.weekLabel && !imp.weekLabel) imp.weekLabel = parsed.weekLabel;
+          if (Array.isArray(parsed.dates) && parsed.dates.length === 7 && !imp.datesText) imp.datesText = parsed.dates.join(", ");
+          imp.status = "Read " + count + " staff members! Review below and tap Save to Rota.";
+          toast("Rota read (" + count + " staff)");
+        } catch (err) {
+          imp.status = "Error: " + (err && err.message ? err.message : "Could not read file");
+          toast("Rota upload failed");
+        }
+        imp.busy = false;
+        render();
+      }
+
+      function renderRotaUploadCard() {
+        var imp = state.rotaImport || { dept: "carpark", mode: "existing", weekLabel: "", datesText: "", status: "", busy: false, parsed: null };
+        var wk = INITIAL_WEEKS[state.weekIndex] || INITIAL_WEEKS[3];
+        var parsedNames = imp.parsed ? Object.keys(imp.parsed) : [];
+        return '<section class="panel">' +
+          '<h3 style="margin:0 0 6px;">📤 Upload New Rota (Photo or Word Doc)</h3>' +
+          '<div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Upload a <strong>photo (.jpg/.png)</strong> or <strong>Word document (.docx)</strong> of a Car Park or Office rota. It reads the shifts automatically so you can review and save.</div>' +
+          '<div class="two-col" style="margin-bottom:8px;">' +
+            '<select id="impDeptSel" class="field">' +
+              '<option value="carpark" ' + (imp.dept === "carpark" ? "selected" : "") + '>🚗 Car Park / Pier Rota</option>' +
+              '<option value="office" ' + (imp.dept === "office" ? "selected" : "") + '>🏢 Office Rota</option>' +
+            '</select>' +
+            '<select id="impModeSel" class="field">' +
+              '<option value="existing" ' + (imp.mode === "existing" ? "selected" : "") + '>Save into selected week (' + wk.label + ')</option>' +
+              '<option value="new" ' + (imp.mode === "new" ? "selected" : "") + '>Create a brand new week</option>' +
+            '</select>' +
+          '</div>' +
+          (imp.mode === "new"
+            ? '<div class="two-col" style="margin-bottom:8px;">' +
+                '<input id="impWeekLabelInp" type="text" class="field" value="' + String(imp.weekLabel || "").replace(/"/g, "&quot;") + '" placeholder="Week label (e.g. WB 18 Jan (WE 24 Jan))" />' +
+                '<input id="impDatesInp" type="text" class="field" value="' + String(imp.datesText || "").replace(/"/g, "&quot;") + '" placeholder="7 dates (e.g. 18 Jan, 19 Jan, ...)" />' +
+              '</div>'
+            : '') +
+          '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;">' +
+            '<label class="btn navy" style="cursor:pointer;">' + (imp.busy ? "Reading file…" : "📷 / 📄 Choose Photo or .docx") + '<input id="impRotaFileInp" type="file" accept="image/*,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display:none;" ' + (imp.busy ? "disabled" : "") + ' /></label>' +
+            (parsedNames.length ? '<button type="button" id="impSaveBtn" class="btn green">Save to Rota (' + parsedNames.length + ' staff)</button>' : '') +
+            (parsedNames.length ? '<button type="button" id="impClearBtn" class="btn">Clear Preview</button>' : '') +
+          '</div>' +
+          (imp.status ? '<div style="font-size:12px;font-weight:800;color:' + (imp.status.indexOf("Error:") === 0 ? "#dc2626" : "#166534") + ';margin-bottom:8px;">' + imp.status.replace(/</g, "&lt;") + '</div>' : '') +
+          (parsedNames.length
+            ? '<div class="table-wrap"><table><thead><tr><th>Staff</th>' + SHORT_DAYS.map(function (d) { return '<th>' + d + '</th>'; }).join("") + '</tr></thead><tbody>' +
+                parsedNames.map(function (name) {
+                  return '<tr><td><strong>' + name.replace(/</g, "&lt;") + '</strong></td>' +
+                    imp.parsed[name].map(function (v) { return '<td style="white-space:nowrap;">' + String(v).replace(/</g, "&lt;") + '</td>'; }).join("") +
+                  '</tr>';
+                }).join("") +
+              '</tbody></table></div>'
+            : '') +
+        '</section>';
+      }
+
+      function renderAdmin() {
+        if (!state.adminUnlocked) {
+          return '<section class="panel" style="text-align:center;max-width:420px;margin:20px auto;">' +
+            '<div style="font-size:34px;">🛡️</div>' +
+            '<h2 style="margin:8px 0 4px;">Admin Login</h2>' +
+            '<input id="adminPinInp" type="password" inputmode="numeric" maxlength="6" class="field" placeholder="••••" style="width:100%;text-align:center;font-size:20px;letter-spacing:6px;margin-bottom:10px;" />' +
+            '<button type="button" id="unlockAdminBtn" class="btn red" style="width:100%;justify-content:center;">Unlock Admin</button>' +
+          '</section>';
+        }
+        var cfg = state.emailjsConfig || { serviceId: "", templateId: "", publicKey: "", rotaUrl: "" };
+        var wk = INITIAL_WEEKS[state.weekIndex] || INITIAL_WEEKS[3];
+        var emailCount = (state.emails || []).length;
+        return '<section class="panel">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">' +
+              '<h2 style="margin:0;">🛡️ Admin Settings</h2>' +
+              '<div style="display:flex;gap:6px;"><button type="button" id="testCloudBtn" class="btn navy">Test Cloud Save</button><button type="button" id="lockAdminBtn" class="btn">Lock Admin</button></div>' +
+            '</div>' +
+            '<div style="background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13px;font-weight:800;">👁️ Total Page Views: ' + (state.views || 0) + ' · Sync: ' + state.syncStatus + (state.syncDetail ? ' (' + state.syncDetail + ')' : '') + '</div>' +
+            '<label style="font-size:12px;font-weight:900;">Live Disruption Banner</label>' +
+            '<div style="display:flex;gap:8px;margin:4px 0 12px;">' +
+              '<input id="disruptionInp" type="text" class="field" style="flex:1;" value="' + state.disruption.replace(/"/g, "&quot;") + '" placeholder="Leave empty to hide banner" />' +
+              '<button type="button" id="saveDisruptionBtn" class="btn red">Save</button>' +
+            '</div>' +
+            '<label style="font-size:12px;font-weight:900;">Staff Notes</label>' +
+            '<div style="display:flex;gap:8px;margin:4px 0 12px;">' +
+              '<input id="notesInp" type="text" class="field" style="flex:1;" value="' + state.notes.replace(/"/g, "&quot;") + '" placeholder="Important note for staff..." />' +
+              '<button type="button" id="saveNotesBtn" class="btn green">Save</button>' +
+            '</div>' +
+            '<label style="font-size:12px;font-weight:900;">Admin Email for View Alerts</label>' +
+            '<div style="display:flex;gap:8px;margin:4px 0 12px;">' +
+              '<input id="adminAlertEmailInp" type="email" class="field" style="flex:1;" value="' + (state.adminAlertEmail || "").replace(/"/g, "&quot;") + '" placeholder="your-email@example.com" />' +
+              '<button type="button" id="saveAdminAlertEmailBtn" class="btn navy">Save</button>' +
+            '</div>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+              '<button type="button" id="exportJsonBtn" class="btn">Export JSON Backup</button>' +
+              '<label class="btn" style="cursor:pointer;">Import JSON Backup<input id="importJsonInp" type="file" accept="application/json" style="display:none;" /></label>' +
+            '</div>' +
+            '<div style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px;">' +
+              '<div style="font-size:12px;font-weight:900;margin-bottom:6px;">🗑️ Remove a Rota</div>' +
+              '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
+                '<select id="removeRotaWeekSel" class="field" style="flex:1;min-width:180px;">' +
+                  INITIAL_WEEKS.map(function (w, i) { return '<option value="' + i + '" ' + (i === state.weekIndex ? "selected" : "") + '>' + w.label + '</option>'; }).join("") +
+                '</select>' +
+                '<select id="removeRotaTargetSel" class="field">' +
+                  '<option value="carpark">Car Park / Pier only</option>' +
+                  '<option value="office">Office only</option>' +
+                  '<option value="all">Entire Week</option>' +
+                '</select>' +
+                '<button type="button" id="removeRotaBtn" class="btn red">Remove Rota</button>' +
+              '</div>' +
+            '</div>' +
+          '</section>' +
+          renderRotaUploadCard() +
+          '<section class="panel">' +
+            '<h3 style="margin:0 0 6px;">⛴️ Paste CalMac Service Status Update</h3>' +
+            '<div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Open <a href="https://www.calmac.co.uk/en-gb/service-status/#/service-status/032/sailings" target="_blank" rel="noopener" style="color:var(--blue);font-weight:800;">CalMac Service Status ↗</a>, copy the text from the sailings list, and paste it below. It will match times &amp; routes for <strong>' + wk.dates[state.dayIndex] + '</strong> automatically.</div>' +
+            '<textarea id="calmacPasteInp" class="field" rows="4" style="width:100%;margin-bottom:8px;font-weight:600;" placeholder="Paste copied text from CalMac service status page here..."></textarea>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
+              '<button type="button" id="applyCalmacPasteBtn" class="btn red">Scan &amp; Apply Updates</button>' +
+              '<button type="button" id="clearCalmacPasteBtn" class="btn">Clear</button>' +
+            '</div>' +
+          '</section>' +
+          '<section class="panel">' +
+            '<h3 style="margin:0 0 6px;">📧 Send New Rota Email (EmailJS) — ' + emailCount + ' signed up</h3>' +
+            '<div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Sends individually to each signed-up staff member using your free EmailJS account.</div>' +
+            '<div class="two-col" style="margin-bottom:8px;">' +
+              '<input id="ejsServiceInp" type="text" class="field" value="' + String(cfg.serviceId || "").replace(/"/g, "&quot;") + '" placeholder="EmailJS Service ID (e.g. service_xxx)" />' +
+              '<input id="ejsTemplateInp" type="text" class="field" value="' + String(cfg.templateId || "").replace(/"/g, "&quot;") + '" placeholder="EmailJS Template ID (e.g. template_xxx)" />' +
+            '</div>' +
+            '<div class="two-col" style="margin-bottom:8px;">' +
+              '<input id="ejsPublicKeyInp" type="text" class="field" value="' + String(cfg.publicKey || "").replace(/"/g, "&quot;") + '" placeholder="EmailJS Public Key" />' +
+              '<input id="ejsRotaUrlInp" type="url" class="field" value="' + String(cfg.rotaUrl || "").replace(/"/g, "&quot;") + '" placeholder="Link to your rota site (optional)" />' +
+            '</div>' +
+            '<input id="ejsMessageInp" type="text" class="field" style="width:100%;margin-bottom:10px;" placeholder="Optional message (default: New rota posted for ' + wk.label.replace(/"/g, "&quot;") + ')" />' +
+            '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
+              '<button type="button" id="saveEmailJsBtn" class="btn navy">Save EmailJS Settings</button>' +
+              '<button type="button" id="sendEmailJsBtn" class="btn green" ' + (state.emailSending ? "disabled" : "") + '>' + (state.emailSending ? "Sending…" : "Send Email to All Staff (" + emailCount + ")") + '</button>' +
+              '<button type="button" id="copyEmailsBtn" class="btn">Copy Email List</button>' +
+            '</div>' +
+            '<div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px;">' +
+              '<div style="font-size:12px;font-weight:900;margin-bottom:6px;">Signed-Up Mailing List (' + emailCount + ')</div>' +
+              (emailCount
+                ? '<div style="display:flex;flex-direction:column;gap:4px;max-height:180px;overflow-y:auto;">' +
+                    (state.emails || []).map(function (em, idx) {
+                      return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;">' +
+                        '<span style="word-break:break-all;">' + String(em).replace(/</g, "&lt;") + '</span>' +
+                        '<button type="button" class="pill-btn" data-remove-email="' + idx + '" style="padding:2px 8px;font-size:11px;color:#dc2626;border-color:#fca5a5;">Remove</button>' +
+                      '</div>';
+                    }).join("") +
+                  '</div>'
+                : '<div style="font-size:12px;color:var(--muted);">No staff emails signed up yet.</div>') +
+            '</div>' +
+          '</section>' +
+          '<section class="panel">' +
+            '<h3 style="margin:0 0 8px;">📜 Recent Changes (' + (state.auditLog ? state.auditLog.length : 0) + ')</h3>' +
+            '<div style="font-size:12px;color:var(--muted);max-height:180px;overflow-y:auto;">' +
+              ((state.auditLog && state.auditLog.length) ? state.auditLog.map(function (item) { return '<div style="padding:4px 0;border-bottom:1px solid var(--line);"><strong>' + formatLastUpdated(item.at) + '</strong> — ' + String(item.msg || "").replace(/</g, "&lt;") + '</div>'; }).join("") : 'No changes logged yet.') +
+            '</div>' +
+          '</section>';
+      }
+
+      function pinModal(bgId, title, inpId, closeId, unlockId) {
+        return '<div class="modal-backdrop" id="' + bgId + '"><div class="modal-card" style="text-align:center;">' +
+          '<div style="font-size:32px;">🔒</div><h3 style="margin:6px 0;">' + title + '</h3>' +
+          '<input id="' + inpId + '" type="password" inputmode="numeric" maxlength="6" class="field" placeholder="••••" style="width:100%;text-align:center;font-size:20px;letter-spacing:6px;margin-bottom:12px;" />' +
+          '<div style="display:flex;gap:8px;justify-content:center;"><button type="button" id="' + closeId + '" class="btn">Cancel</button><button type="button" id="' + unlockId + '" class="btn red">Unlock</button></div>' +
+        '</div></div>';
+      }
+
+      function renderVesselModal() {
+        var vm = state.vesselModal;
+        if (!vm) return "";
+        if (!state.adminUnlocked) return pinModal("vesselModalBg", "Admin PIN Required", "vesselAdminPinInp", "closeVesselModalBtn", "unlockVesselBtn");
+        var wk = INITIAL_WEEKS[state.weekIndex] || INITIAL_WEEKS[3];
+        var dateLabel = wk.dates[state.dayIndex] || "";
+        var k = sailingKey(dateLabel, vm.dir, vm.t, vm.route);
+        var current = (state.vesselOverrides && state.vesselOverrides[k]) || getDefaultVessel(FULL_DAYS[state.dayIndex], vm.dir, vm.t, vm.route);
+        return '<div class="modal-backdrop" id="vesselModalBg"><div class="modal-card">' +
+          '<h3 style="margin:0 0 8px;">✏️ Edit Vessel — ' + vm.t + ' ' + vm.route + '</h3>' +
+          '<div class="pill-bar">' + ["MV Isle of Mull", "MV Loch Frisa", "MV Clansman", "MV Isle of Lewis", "MV Finlaggan", "MV Loch Striven", "MV Lord of the Isles"].map(function (v) { return '<button type="button" class="pill-btn" data-quick-vessel="' + v + '">' + v + '</button>'; }).join("") + '</div>' +
+          '<input id="editVesselInp" type="text" class="field" style="width:100%;margin-bottom:12px;" value="' + current.replace(/"/g, "&quot;") + '" />' +
+          '<div style="display:flex;gap:8px;justify-content:flex-end;"><button type="button" id="closeVesselModalBtn" class="btn">Cancel</button><button type="button" id="saveVesselBtn" class="btn green">Save Vessel</button></div>' +
+        '</div></div>';
+      }
+
+      function renderTimeModal() {
+        var tm = state.timeModal;
+        if (!tm) return "";
+        if (!state.adminUnlocked) return pinModal("timeModalBg", "Admin PIN Required", "timeAdminPinInp", "closeTimeModalBtn", "unlockTimeBtn");
+        var firstKey = tm.keys[0] || "";
+        var existing = (state.timeOverrides && state.timeOverrides[firstKey]) || "";
+        return '<div class="modal-backdrop" id="timeModalBg"><div class="modal-card">' +
+          '<h3 style="margin:0 0 6px;">⏱ Amended Sailing Time (' + tm.keys.length + ')</h3>' +
+          '<input id="amendedTimeInp" type="text" class="field" style="width:100%;margin-bottom:12px;" value="' + existing.replace(/"/g, "&quot;") + '" placeholder="e.g. 14:30 or 14:30 (Delayed)" />' +
+          '<div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">' +
+            '<button type="button" id="clearTimeBtn" class="btn">Clear</button>' +
+            '<button type="button" id="closeTimeModalBtn" class="btn">Cancel</button>' +
+            '<button type="button" id="saveTimeBtn" class="btn amber">Save Time</button>' +
+          '</div>' +
+        '</div></div>';
+      }
+
+      function renderCancelModal() {
+        var cm = state.cancelModal;
+        if (!cm) return "";
+        if (!state.adminUnlocked) return pinModal("cancelModalBg", "Admin PIN Required", "cancelAdminPinInp", "closeCancelModalBtn", "unlockCancelBtn");
+        return '<div class="modal-backdrop" id="cancelModalBg"><div class="modal-card">' +
+          '<h3 style="margin:0 0 6px;">🚫 Cancel / Restore (' + cm.keys.length + ')</h3>' +
+          '<div class="pill-bar"><button type="button" class="pill-btn" data-quick-cancel="Weather / High winds">Weather</button><button type="button" class="pill-btn" data-quick-cancel="Technical issue">Technical</button><button type="button" class="pill-btn" data-quick-cancel="Crew shortage">Crew</button></div>' +
+          '<input id="cancelReasonInp" type="text" class="field" style="width:100%;margin-bottom:12px;" placeholder="Reason for cancellation" />' +
+          '<div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">' +
+            '<button type="button" id="restoreSailingBtn" class="btn green">Restore</button>' +
+            '<button type="button" id="closeCancelModalBtn" class="btn">Close</button>' +
+            '<button type="button" id="confirmCancelSailingBtn" class="btn red">Save Cancelled</button>' +
+          '</div>' +
+        '</div></div>';
+      }
+
+      function renderAddSailingModal() {
+        if (!state.addSailingModal) return "";
+        if (!state.adminUnlocked) return pinModal("addSailingModalBg", "Admin PIN Required", "addSailingAdminPinInp", "closeAddSailingBtn", "unlockAddSailingBtn");
+        return '<div class="modal-backdrop" id="addSailingModalBg"><div class="modal-card">' +
+          '<h3 style="margin:0 0 8px;">➕ Add Extra Sailing</h3>' +
+          '<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">' +
+            '<select id="newSailingDir" class="field"><option value="deps">Departure</option><option value="arrs">Arrival</option></select>' +
+            '<input id="newSailingTime" type="time" class="field" value="18:30" />' +
+            '<select id="newSailingRoute" class="field"><option value="Mull">Mull</option><option value="Coll & Tiree">Coll &amp; Tiree</option><option value="Barra">Barra</option><option value="Colonsay">Colonsay</option><option value="Lochboisdale">Lochboisdale</option><option value="Lismore">Lismore</option></select>' +
+            '<input id="newSailingNote" type="text" class="field" placeholder="Optional note" />' +
+          '</div>' +
+          '<div style="display:flex;gap:8px;justify-content:flex-end;"><button type="button" id="closeAddSailingBtn" class="btn">Cancel</button><button type="button" id="saveNewSailingBtn" class="btn green">Add Sailing</button></div>' +
+        '</div></div>';
+      }
+
+      function renderEditModal() {
+        var em = state.editModal;
+        if (!em) return "";
+        if (!state.adminUnlocked) return pinModal("editModalBg", "Admin PIN Required", "editAdminPinInp", "closeEditModalBtn", "unlockEditBtn");
+        return '<div class="modal-backdrop" id="editModalBg"><div class="modal-card">' +
+          '<h3 style="margin:0 0 8px;">✏️ Edit Shift — ' + em.person + ' (' + FULL_DAYS[em.dayIndex] + ')</h3>' +
+          '<div class="pill-bar">' + ["R/D", "A/L", "L/D", "CO", "Call Out", "Anytime", "+4", "+8", "0600-1500", "0900-1800", "1300-2200"].map(function (v) { return '<button type="button" class="pill-btn" data-quick-shift="' + v + '">' + v + '</button>'; }).join("") + '</div>' +
+          '<input id="editShiftInp" type="text" class="field" style="width:100%;margin-bottom:12px;" value="' + em.val.replace(/"/g, "&quot;") + '" />' +
+          '<div style="display:flex;gap:8px;justify-content:flex-end;"><button type="button" id="closeEditModalBtn" class="btn">Cancel</button><button type="button" id="saveEditShiftBtn" class="btn green">Save Shift</button></div>' +
+        '</div></div>';
+      }
+
+      function render() {
+        try {
+          var wk = INITIAL_WEEKS[state.weekIndex] || INITIAL_WEEKS[3];
+          var body = "";
+          if (state.tab === "sailings") body = renderSailings();
+          else if (state.tab === "onshift") body = renderOnShift();
+          else if (state.tab === "carpark") body = renderRotaTable("carpark", "Car Park / Pier Rota");
+          else if (state.tab === "office") body = renderRotaTable("office", "Office Rota");
+          else if (state.tab === "admin") body = renderAdmin();
+
+          document.getElementById("app").innerHTML =
+            '<header>' +
+              '<div class="header-top"><div class="brand"><div class="brand-badge">' +
+                '<svg viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;">' +
+                  '<polygon points="24,2 116,2 96,98 4,98" fill="#d81920"/>' +
+                  '<circle cx="60" cy="50" r="30" fill="#ffcf10"/>' +
+                  '<path d="M54 27c2-2 6-2 8 1 2-1 5 0 6 3 2 1 2 4 0 6 1 2 0 4-2 5 2 3 3 6 2 10 2-1 4-4 5-8 1-3 2-6 5-7 2-1 4 1 3 3-1 2-2 4-1 7 1 3 0 8-3 12-3 4-7 6-10 7l2 6c1 2 0 4-2 5l-3 1c-1 0-2-1-2-2l-1-4-4-2-4 5c-1 1-3 2-4 1l-3-2c-1-1-1-2 0-3l4-5c-2-1-4-2-5-4l-4 3c-1 1-3 1-4 0l-2-2c-1-1-1-2 0-3l5-5c-1-3-1-6 0-9l-5 1c-2 0-3-1-3-3s1-3 3-3l5-1c1-2 2-4 4-6l-4-2c-1-1-2-2-1-4s2-2 4-2l4 2c1-3 3-6 6-7zm2 8c-2 0-4 2-4 4 0 2 1 4 3 5l3 1c1 0 2-1 2-2l-1-5c0-2-1-3-3-3z" fill="#d81920"/>' +
+                '</svg>' +
+              '</div><div><h1>Oban Ferry Terminal</h1><small>Winter Sailings &amp; Staff Rota</small></div></div></div>' +
+              '<div class="controls-row">' +
+                '<select id="weekSel" class="field week-sel-big">' + INITIAL_WEEKS.map(function (w, i) { return '<option value="' + i + '" ' + (i === state.weekIndex ? "selected" : "") + '>' + w.label + '</option>'; }).join("") + '</select>' +
+                '<div class="day-nav">' +
+                  '<button type="button" id="prevDayBtn" class="nav-arrow-btn" aria-label="Previous day" title="Previous day (←)">←</button>' +
+                  '<select id="daySel" class="field">' + FULL_DAYS.map(function (d, i) { return '<option value="' + i + '" ' + (i === state.dayIndex ? "selected" : "") + '>' + d + ' (' + wk.dates[i] + ')</option>'; }).join("") + '</select>' +
+                  '<button type="button" id="nextDayBtn" class="nav-arrow-btn" aria-label="Next day" title="Next day (→)">→</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="tabs">' +
+                '<button type="button" class="tab-btn ' + (state.tab === "sailings" ? "active" : "") + '" data-tab="sailings">⛴️ Live Sailings</button>' +
+                '<button type="button" class="tab-btn ' + (state.tab === "onshift" ? "active" : "") + '" data-tab="onshift">👥 Who\'s On Shift</button>' +
+                '<button type="button" class="tab-btn ' + (state.tab === "carpark" ? "active" : "") + '" data-tab="carpark">🚗 Car Park</button>' +
+                '<button type="button" class="tab-btn ' + (state.tab === "office" ? "active" : "") + '" data-tab="office">🏢 Office</button>' +
+                '<button type="button" class="tab-btn ' + (state.tab === "admin" ? "active" : "") + '" data-tab="admin">🛡️ Admin</button>' +
+              '</div>' +
+            '</header>' +
+            '<main class="container">' + body + '</main>' +
+            '<footer>&copy; J Bastow • Oban Ferry Terminal • 👁️ ' + (state.views || 0) + ' views • <span id="syncStatusText">' + syncLabel(state.syncStatus, state.syncDetail) + '</span> • Last updated: ' + formatLastUpdated(state.lastUpdated) + '</footer>' +
+            renderEditModal() + renderVesselModal() + renderTimeModal() + renderCancelModal() + renderAddSailingModal();
+
+          wire();
+        } catch (err) {
+          showFallbackError(err && err.message ? err.message : String(err));
+        }
+      }
+
+      var appDelegated = false;
+      function wire() {
+        if (!appDelegated) {
+          appDelegated = true;
+          var appEl = document.getElementById("app");
+          if (appEl) {
+            appEl.addEventListener("change", function (ev) {
+              var cb = ev.target && ev.target.matches ? (ev.target.matches("[data-select-sailing]") ? ev.target : null) : null;
+              if (!cb) return;
+              var k = cb.getAttribute("data-select-sailing") || "";
+              var idx = state.selectedSailings.indexOf(k);
+              if (cb.checked && idx === -1) state.selectedSailings.push(k);
+              if (!cb.checked && idx !== -1) state.selectedSailings.splice(idx, 1);
+              render();
+            });
+          }
+          document.addEventListener("keydown", function (ev) {
+            var tag = (ev.target && ev.target.tagName || "").toUpperCase();
+            var isInput = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+            if (!isInput && (ev.key === "ArrowLeft" || ev.key === "ArrowRight")) {
+              if (state.vesselModal || state.timeModal || state.cancelModal || state.addSailingModal || state.editModal) return;
+              ev.preventDefault();
+              stepDay(ev.key === "ArrowRight" ? 1 : -1);
+              return;
+            }
+            if (ev.key !== "Enter" && ev.keyCode !== 13) return;
+            var id = ev.target && ev.target.id;
+            var map = {
+              staffPinInp: "unlockStaffBtn",
+              adminPinInp: "unlockAdminBtn",
+              vesselAdminPinInp: "unlockVesselBtn",
+              timeAdminPinInp: "unlockTimeBtn",
+              cancelAdminPinInp: "unlockCancelBtn",
+              addSailingAdminPinInp: "unlockAddSailingBtn",
+              editAdminPinInp: "unlockEditBtn"
+            };
+            if (id && map[id]) {
+              ev.preventDefault();
+              var btn = document.getElementById(map[id]);
+              if (btn) btn.click();
+            }
+          });
+        }
+
+        document.querySelectorAll("[data-tab]").forEach(function (b) {
+          b.onclick = function () { state.tab = b.getAttribute("data-tab"); render(); };
+        });
+        function stepDay(delta) {
+          var nextDay = state.dayIndex + delta;
+          var nextWeek = state.weekIndex;
+          if (nextDay < 0) {
+            if (nextWeek > 0) { nextWeek--; nextDay = 6; }
+            else { nextDay = 0; }
+          } else if (nextDay > 6) {
+            if (nextWeek < INITIAL_WEEKS.length - 1) { nextWeek++; nextDay = 0; }
+            else { nextDay = 6; }
+          }
+          state.weekIndex = nextWeek;
+          state.dayIndex = nextDay;
+          state.selectedSailings = [];
+          render();
+        }
+        var weekSel = document.getElementById("weekSel");
+        if (weekSel) weekSel.onchange = function () { state.weekIndex = parseInt(weekSel.value, 10); state.selectedSailings = []; render(); };
+        var daySel = document.getElementById("daySel");
+        if (daySel) daySel.onchange = function () { state.dayIndex = parseInt(daySel.value, 10); state.selectedSailings = []; render(); };
+        var prevDayBtn = document.getElementById("prevDayBtn");
+        if (prevDayBtn) prevDayBtn.onclick = function () { stepDay(-1); };
+        var nextDayBtn = document.getElementById("nextDayBtn");
+        if (nextDayBtn) nextDayBtn.onclick = function () { stepDay(1); };
+
+        document.querySelectorAll("[data-route]").forEach(function (b) {
+          b.onclick = function () { state.routeFilter = b.getAttribute("data-route"); render(); };
+        });
+        var togglePastBtn = document.getElementById("togglePastBtn");
+        if (togglePastBtn) togglePastBtn.onclick = function () { state.hidePast = !state.hidePast; render(); };
+
+        var bulkTimeBtn = document.getElementById("bulkTimeBtn");
+        if (bulkTimeBtn) bulkTimeBtn.onclick = function () {
+          if (!state.selectedSailings.length) { toast("Tick at least one sailing first"); return; }
+          state.timeModal = { keys: state.selectedSailings.slice() };
+          render();
+        };
+        var bulkCancelBtn = document.getElementById("bulkCancelBtn");
+        if (bulkCancelBtn) bulkCancelBtn.onclick = function () {
+          if (!state.selectedSailings.length) { toast("Tick at least one sailing first"); return; }
+          state.cancelModal = { keys: state.selectedSailings.slice() };
+          render();
+        };
+
+        var closeTimeModalBtn = document.getElementById("closeTimeModalBtn");
+        if (closeTimeModalBtn) closeTimeModalBtn.onclick = function () { state.timeModal = null; render(); };
+        var unlockTimeBtn = document.getElementById("unlockTimeBtn");
+        if (unlockTimeBtn) unlockTimeBtn.onclick = function () {
+          var pinEl = document.getElementById("timeAdminPinInp");
+          if (pinEl && (pinEl.value || "").trim() === ADMIN_PIN) { state.adminUnlocked = true; setSafe("oban_admin_unlocked_v1", true); toast("Admin unlocked (device remembered)"); render(); }
+          else toast("Incorrect Admin PIN");
+        };
+        var saveTimeBtn = document.getElementById("saveTimeBtn");
+        if (saveTimeBtn) saveTimeBtn.onclick = function () {
+          if (!state.adminUnlocked || !state.timeModal) return;
+          var val = ((document.getElementById("amendedTimeInp") || {}).value || "").trim();
+          state.timeModal.keys.forEach(function (k) {
+            if (val) state.timeOverrides[k] = val;
+            else delete state.timeOverrides[k];
+          });
+          setSafe("oban_time_overrides_v1", state.timeOverrides);
+          recordChange({ timeOverrides: state.timeOverrides }, "Amended time → " + (val || "Cleared"));
+          state.timeModal = null;
+          state.selectedSailings = [];
+          toast("Amended time saved");
+          render();
+        };
+        var clearTimeBtn = document.getElementById("clearTimeBtn");
+        if (clearTimeBtn) clearTimeBtn.onclick = function () {
+          if (!state.adminUnlocked || !state.timeModal) return;
+          state.timeModal.keys.forEach(function (k) { delete state.timeOverrides[k]; });
+          setSafe("oban_time_overrides_v1", state.timeOverrides);
+          recordChange({ timeOverrides: state.timeOverrides }, "Cleared amended time");
+          state.timeModal = null;
+          state.selectedSailings = [];
+          toast("Amended time cleared");
+          render();
+        };
+
+        document.querySelectorAll("[data-edit-vessel]").forEach(function (el) {
+          el.onclick = function () {
+            var p = el.getAttribute("data-edit-vessel").split("|");
+            state.vesselModal = { dir: p[0], t: p[1], route: p[2] };
+            render();
+          };
+        });
+        var closeVesselModalBtn = document.getElementById("closeVesselModalBtn");
+        if (closeVesselModalBtn) closeVesselModalBtn.onclick = function () { state.vesselModal = null; render(); };
+        var unlockVesselBtn = document.getElementById("unlockVesselBtn");
+        if (unlockVesselBtn) unlockVesselBtn.onclick = function () {
+          var pinEl = document.getElementById("vesselAdminPinInp");
+          if (pinEl && (pinEl.value || "").trim() === ADMIN_PIN) { state.adminUnlocked = true; setSafe("oban_admin_unlocked_v1", true); toast("Admin unlocked (device remembered)"); render(); }
+          else toast("Incorrect Admin PIN");
+        };
+        document.querySelectorAll("[data-quick-vessel]").forEach(function (b) {
+          b.onclick = function () { var inp = document.getElementById("editVesselInp"); if (inp) inp.value = b.getAttribute("data-quick-vessel"); };
+        });
+        var saveVesselBtn = document.getElementById("saveVesselBtn");
+        if (saveVesselBtn) saveVesselBtn.onclick = function () {
+          if (!state.adminUnlocked || !state.vesselModal) return;
+          var val = ((document.getElementById("editVesselInp") || {}).value || "").trim();
+          if (!val) return;
+          var dateLabel = (INITIAL_WEEKS[state.weekIndex] || INITIAL_WEEKS[3]).dates[state.dayIndex] || "";
+          var k = sailingKey(dateLabel, state.vesselModal.dir, state.vesselModal.t, state.vesselModal.route);
+          state.vesselOverrides[k] = val;
+          setSafe("oban_vessel_overrides_v1", state.vesselOverrides);
+          recordChange({ vesselOverrides: state.vesselOverrides }, "Vessel: " + k + " → " + val);
+          state.vesselModal = null;
+          toast("Vessel updated");
+          render();
+        };
+
+        var addSailingBtn = document.getElementById("addSailingBtn");
+        if (addSailingBtn) addSailingBtn.onclick = function () { state.addSailingModal = true; render(); };
+        var closeAddSailingBtn = document.getElementById("closeAddSailingBtn");
+        if (closeAddSailingBtn) closeAddSailingBtn.onclick = function () { state.addSailingModal = false; render(); };
+        var unlockAddSailingBtn = document.getElementById("unlockAddSailingBtn");
+        if (unlockAddSailingBtn) unlockAddSailingBtn.onclick = function () {
+          var pinEl = document.getElementById("addSailingAdminPinInp");
+          if (pinEl && (pinEl.value || "").trim() === ADMIN_PIN) { state.adminUnlocked = true; setSafe("oban_admin_unlocked_v1", true); toast("Admin unlocked (device remembered)"); render(); }
+          else toast("Incorrect Admin PIN");
+        };
+        var saveNewSailingBtn = document.getElementById("saveNewSailingBtn");
+        if (saveNewSailingBtn) saveNewSailingBtn.onclick = function () {
+          if (!state.adminUnlocked) return;
+          var dateLabel = (INITIAL_WEEKS[state.weekIndex] || INITIAL_WEEKS[3]).dates[state.dayIndex] || "";
+          var dir = (document.getElementById("newSailingDir") || {}).value || "deps";
+          var t = ((document.getElementById("newSailingTime") || {}).value || "").trim();
+          var r = (document.getElementById("newSailingRoute") || {}).value || "Mull";
+          var note = ((document.getElementById("newSailingNote") || {}).value || "").trim();
+          if (!t) { toast("Choose a time"); return; }
+          if (!state.extraSailings[dateLabel]) state.extraSailings[dateLabel] = [];
+          state.extraSailings[dateLabel].push({ id: "ex_" + Date.now(), dir: dir, t: t, r: r, note: note });
+          setSafe("oban_extra_sailings_v1", state.extraSailings);
+          recordChange({ extraSailings: state.extraSailings }, "Added extra sailing: " + dateLabel + " " + t + " " + r);
+          state.addSailingModal = false;
+          toast("Extra sailing added");
+          render();
+        };
+        document.querySelectorAll("[data-del-extra]").forEach(function (b) {
+          b.onclick = function () {
+            if (!state.adminUnlocked) return;
+            var id = b.getAttribute("data-del-extra");
+            var dateLabel = (INITIAL_WEEKS[state.weekIndex] || INITIAL_WEEKS[3]).dates[state.dayIndex] || "";
+            state.extraSailings[dateLabel] = (state.extraSailings[dateLabel] || []).filter(function (x) { return x.id !== id; });
+            setSafe("oban_extra_sailings_v1", state.extraSailings);
+            recordChange({ extraSailings: state.extraSailings }, "Removed extra sailing on " + dateLabel);
+            render();
+          };
+        });
+
+        var closeCancelModalBtn = document.getElementById("closeCancelModalBtn");
+        if (closeCancelModalBtn) closeCancelModalBtn.onclick = function () { state.cancelModal = null; render(); };
+        var unlockCancelBtn = document.getElementById("unlockCancelBtn");
+        if (unlockCancelBtn) unlockCancelBtn.onclick = function () {
+          var pinEl = document.getElementById("cancelAdminPinInp");
+          if (pinEl && (pinEl.value || "").trim() === ADMIN_PIN) { state.adminUnlocked = true; setSafe("oban_admin_unlocked_v1", true); toast("Admin unlocked (device remembered)"); render(); }
+          else toast("Incorrect Admin PIN");
+        };
+        document.querySelectorAll("[data-quick-cancel]").forEach(function (b) {
+          b.onclick = function () { var inp = document.getElementById("cancelReasonInp"); if (inp) inp.value = b.getAttribute("data-quick-cancel"); };
+        });
+        var confirmCancelSailingBtn = document.getElementById("confirmCancelSailingBtn");
+        if (confirmCancelSailingBtn) confirmCancelSailingBtn.onclick = function () {
+          if (!state.adminUnlocked || !state.cancelModal) return;
+          var reason = ((document.getElementById("cancelReasonInp") || {}).value || "").trim() || "Cancelled";
+          state.cancelModal.keys.forEach(function (k) { state.cancelledSailings[k] = reason; });
+          setSafe("oban_cancelled_sailings_v1", state.cancelledSailings);
+          recordChange({ cancelledSailings: state.cancelledSailings }, "Cancelled: " + reason);
+          state.cancelModal = null;
+          state.selectedSailings = [];
+          toast("Sailing(s) marked cancelled");
+          render();
+        };
+        var restoreSailingBtn = document.getElementById("restoreSailingBtn");
+        if (restoreSailingBtn) restoreSailingBtn.onclick = function () {
+          if (!state.adminUnlocked || !state.cancelModal) return;
+          state.cancelModal.keys.forEach(function (k) { delete state.cancelledSailings[k]; });
+          setSafe("oban_cancelled_sailings_v1", state.cancelledSailings);
+          recordChange({ cancelledSailings: state.cancelledSailings }, "Restored sailing(s)");
+          state.cancelModal = null;
+          state.selectedSailings = [];
+          toast("Sailing(s) restored");
+          render();
+        };
+
+        var unlockStaffBtn = document.getElementById("unlockStaffBtn");
+        if (unlockStaffBtn) unlockStaffBtn.onclick = function () {
+          if ((document.getElementById("staffPinInp").value || "").trim() === STAFF_PIN) { state.staffUnlocked = true; setSafe("oban_staff_unlocked_v1", true); toast("Staff area unlocked (device remembered)"); render(); }
+          else toast("Incorrect Staff PIN");
+        };
+        function bindPinEnter(inpId, btnId) {
+          var inp = document.getElementById(inpId);
+          var btn = document.getElementById(btnId);
+          if (inp && btn) {
+            inp.addEventListener("keydown", function (ev) {
+              if (ev.key === "Enter") { ev.preventDefault(); btn.click(); }
+            });
+          }
+        }
+        bindPinEnter("staffPinInp", "unlockStaffBtn");
+        bindPinEnter("adminPinInp", "unlockAdminBtn");
+        bindPinEnter("vesselAdminPinInp", "unlockVesselBtn");
+        bindPinEnter("timeAdminPinInp", "unlockTimeBtn");
+        bindPinEnter("cancelAdminPinInp", "unlockCancelBtn");
+        bindPinEnter("addSailingAdminPinInp", "unlockAddSailingBtn");
+        bindPinEnter("editAdminPinInp", "unlockEditBtn");
+        var myStaffSel = document.getElementById("myStaffSel");
+        if (myStaffSel) myStaffSel.onchange = function () {
+          state.myStaffKey = myStaffSel.value;
+          setSafe("oban_my_staff_key_v1", state.myStaffKey);
+          render();
+        };
+        var clearMyStaffBtn = document.getElementById("clearMyStaffBtn");
+        if (clearMyStaffBtn) clearMyStaffBtn.onclick = function () {
+          state.myStaffKey = "";
+          setSafe("oban_my_staff_key_v1", "");
+          render();
+        };
+        var myShiftsIcsBtn = document.getElementById("myShiftsIcsBtn");
+        if (myShiftsIcsBtn) myShiftsIcsBtn.onclick = function () {
+          if (!state.myStaffKey) return;
+          var parts = state.myStaffKey.split("|");
+          downloadStaffIcs(parts[0], parts.slice(1).join("|"));
+        };
+        var toggleOffDutyBtn = document.getElementById("toggleOffDutyBtn");
+        if (toggleOffDutyBtn) toggleOffDutyBtn.onclick = function () {
+          state.showOffDuty = !state.showOffDuty;
+          render();
+        };
+        var saveStaffEmailBtn = document.getElementById("saveStaffEmailBtn");
+        if (saveStaffEmailBtn) saveStaffEmailBtn.onclick = function () {
+          var email = (document.getElementById("staffEmailInp").value || "").trim().toLowerCase();
+          if (!email || email.indexOf("@") === -1) { toast("Enter a valid email"); return; }
+          state.emails = mergeEmailLists(state.emails, [email]);
+          setSafe("oban_staff_emails_v1", state.emails);
+          if (typeof window.__addStaffEmailCloud === "function") window.__addStaffEmailCloud(email, new Date().toISOString());
+          toast("Email saved for rota alerts");
+          render();
+        };
+
+        var staffSearchInp = document.getElementById("staffSearchInp");
+        if (staffSearchInp) {
+          staffSearchInp.oninput = function () {
+            var pos = staffSearchInp.selectionStart;
+            state.staffSearch = staffSearchInp.value;
+            render();
+            var next = document.getElementById("staffSearchInp");
+            if (next) { next.focus(); try { next.setSelectionRange(pos, pos); } catch (e) {} }
+          };
+        }
+        var clearStaffSearchBtn = document.getElementById("clearStaffSearchBtn");
+        if (clearStaffSearchBtn) clearStaffSearchBtn.onclick = function () { state.staffSearch = ""; render(); };
+
+        var dlStaffIcsBtn = document.getElementById("dlStaffIcsBtn");
+        if (dlStaffIcsBtn) dlStaffIcsBtn.onclick = function () {
+          var sel = document.getElementById("dlStaffSel");
+          var dept = dlStaffIcsBtn.getAttribute("data-dl-dept");
+          if (sel && sel.value) downloadStaffIcs(dept, sel.value);
+        };
+
+        document.querySelectorAll("[data-edit-shift]").forEach(function (el) {
+          el.onclick = function () {
+            var p = el.getAttribute("data-edit-shift").split("|");
+            var dept = p[0], person = p[1], di = parseInt(p[2], 10);
+            state.editModal = { dept: dept, person: person, dayIndex: di, val: INITIAL_WEEKS[state.weekIndex][dept][person][di] };
+            render();
+          };
+        });
+        var closeEditModalBtn = document.getElementById("closeEditModalBtn");
+        if (closeEditModalBtn) closeEditModalBtn.onclick = function () { state.editModal = null; render(); };
+        var unlockEditBtn = document.getElementById("unlockEditBtn");
+        if (unlockEditBtn) unlockEditBtn.onclick = function () {
+          var pinEl = document.getElementById("editAdminPinInp");
+          if (pinEl && (pinEl.value || "").trim() === ADMIN_PIN) { state.adminUnlocked = true; setSafe("oban_admin_unlocked_v1", true); toast("Admin unlocked (device remembered)"); render(); }
+          else toast("Incorrect Admin PIN");
+        };
+        document.querySelectorAll("[data-quick-shift]").forEach(function (b) {
+          b.onclick = function () {
+            var preset = b.getAttribute("data-quick-shift");
+            var inp = document.getElementById("editShiftInp");
+            if (!inp) return;
+            if (preset === "+4" || preset === "+8") {
+              var cur = (inp.value || "").trim();
+              if (!cur || cur === "R/D" || cur === "A/L" || cur === "L/D" || cur === "CO" || cur === "Call Out" || cur === "Anytime") inp.value = preset;
+              else inp.value = cur.replace(/\s*(\+4|\+8)$/i, "") + " " + preset;
+            } else inp.value = preset;
+          };
+        });
+        var saveEditShiftBtn = document.getElementById("saveEditShiftBtn");
+        if (saveEditShiftBtn) saveEditShiftBtn.onclick = function () {
+          if (!state.adminUnlocked || !state.editModal) return;
+          var em = state.editModal;
+          var val = ((document.getElementById("editShiftInp") || {}).value || "").trim() || "R/D";
+          INITIAL_WEEKS[state.weekIndex][em.dept][em.person][em.dayIndex] = val;
+          var k = state.weekIndex + "|" + em.dept + "|" + em.person + "|" + em.dayIndex;
+          state.shiftOverrides[k] = val;
+          setSafe("oban_shift_overrides_v1", state.shiftOverrides);
+          recordChange({ shiftOverrides: state.shiftOverrides }, "Shift: " + em.person + " (" + FULL_DAYS[em.dayIndex] + ") → " + val);
+          state.editModal = null;
+          toast("Shift saved");
+          render();
+        };
+
+        var unlockAdminBtn = document.getElementById("unlockAdminBtn");
+        if (unlockAdminBtn) unlockAdminBtn.onclick = function () {
+          var pinEl = document.getElementById("adminPinInp");
+          if (pinEl && (pinEl.value || "").trim() === ADMIN_PIN) { state.adminUnlocked = true; setSafe("oban_admin_unlocked_v1", true); toast("Admin unlocked (device remembered)"); render(); }
+          else toast("Incorrect Admin PIN");
+        };
+        var lockAdminBtn = document.getElementById("lockAdminBtn");
+        if (lockAdminBtn) lockAdminBtn.onclick = function () { state.adminUnlocked = false; setSafe("oban_admin_unlocked_v1", false); toast("Admin locked"); render(); };
+        var testCloudBtn = document.getElementById("testCloudBtn");
+        if (testCloudBtn) testCloudBtn.onclick = function () {
+          if (typeof window.__testCloudSync !== "function") { toast("Cloud module not loaded"); return; }
+          toast("Testing Firestore write…");
+          window.__testCloudSync().then(function (res) {
+            if (res && res.ok) toast("Firestore OK (" + res.id + ")");
+            else toast("Firestore FAILED: " + (res && res.error ? res.error : "unknown"));
+          });
+        };
+        var saveDisruptionBtn = document.getElementById("saveDisruptionBtn");
+        if (saveDisruptionBtn) saveDisruptionBtn.onclick = function () {
+          state.disruption = ((document.getElementById("disruptionInp") || {}).value || "").trim();
+          setSafe("oban_disruption_v1", state.disruption);
+          recordChange({ disruption: state.disruption }, state.disruption ? ("Disruption: " + state.disruption) : "Cleared disruption banner");
+          toast("Disruption banner saved");
+          render();
+        };
+        var saveNotesBtn = document.getElementById("saveNotesBtn");
+        if (saveNotesBtn) saveNotesBtn.onclick = function () {
+          state.notes = ((document.getElementById("notesInp") || {}).value || "").trim();
+          setSafe("oban_notes_v2", state.notes);
+          recordChange({ notes: state.notes }, state.notes ? ("Notes: " + state.notes) : "Cleared staff notes");
+          toast("Staff notes saved");
+          render();
+        };
+        var saveAdminAlertEmailBtn = document.getElementById("saveAdminAlertEmailBtn");
+        if (saveAdminAlertEmailBtn) saveAdminAlertEmailBtn.onclick = function () {
+          state.adminAlertEmail = ((document.getElementById("adminAlertEmailInp") || {}).value || "").trim().toLowerCase();
+          setSafe("oban_admin_alert_email_v1", state.adminAlertEmail);
+          recordChange({ adminAlertEmail: state.adminAlertEmail }, "Updated admin alert email");
+          toast("View alert email saved");
+          render();
+        };
+        var removeRotaBtn = document.getElementById("removeRotaBtn");
+        if (removeRotaBtn) removeRotaBtn.onclick = function () {
+          if (!state.adminUnlocked) return;
+          var wi = parseInt(((document.getElementById("removeRotaWeekSel") || {}).value || ""), 10);
+          var target = (document.getElementById("removeRotaTargetSel") || {}).value || "carpark";
+          var wk = INITIAL_WEEKS[wi];
+          if (!wk) { toast("Week not found"); return; }
+          var label = wk.label;
+          if (!state.deletedWeeks) state.deletedWeeks = {};
+          if (target === "all") {
+            if (INITIAL_WEEKS.length <= 1) { toast("Cannot delete the last remaining week"); return; }
+            state.deletedWeeks[label] = "all";
+            INITIAL_WEEKS.splice(wi, 1);
+            if (state.customWeeks && state.customWeeks[label]) delete state.customWeeks[label];
+            var nextOv = {};
+            Object.keys(state.shiftOverrides || {}).forEach(function (k) {
+              var parts = k.split("|");
+              var pwi = parseInt(parts[0], 10);
+              if (pwi < wi) nextOv[k] = state.shiftOverrides[k];
+              else if (pwi > wi) nextOv[(pwi - 1) + "|" + parts.slice(1).join("|")] = state.shiftOverrides[k];
+            });
+            state.shiftOverrides = nextOv;
+            if (state.weekIndex >= INITIAL_WEEKS.length) state.weekIndex = INITIAL_WEEKS.length - 1;
+            setSafe("oban_deleted_weeks_v1", state.deletedWeeks);
+            setSafe("oban_custom_weeks_v1", state.customWeeks);
+            setSafe("oban_shift_overrides_v1", state.shiftOverrides);
+            recordChange({ deletedWeeks: state.deletedWeeks, customWeeks: state.customWeeks, shiftOverrides: state.shiftOverrides }, "Removed entire week: " + label);
+            toast("Removed week: " + label);
+          } else {
+            if (!state.deletedWeeks[label] || typeof state.deletedWeeks[label] !== "object") {
+              state.deletedWeeks[label] = {};
+            }
+            state.deletedWeeks[label][target] = true;
+            wk[target] = {};
+            if (state.customWeeks && state.customWeeks[label]) {
+              state.customWeeks[label][target] = {};
+            }
+            var filteredOv = {};
+            Object.keys(state.shiftOverrides || {}).forEach(function (k) {
+              var parts = k.split("|");
+              if (!(parseInt(parts[0], 10) === wi && parts[1] === target)) filteredOv[k] = state.shiftOverrides[k];
+            });
+            state.shiftOverrides = filteredOv;
+            setSafe("oban_deleted_weeks_v1", state.deletedWeeks);
+            setSafe("oban_custom_weeks_v1", state.customWeeks);
+            setSafe("oban_shift_overrides_v1", state.shiftOverrides);
+            var hasCpLeft = wk.carpark && Object.keys(wk.carpark).length > 0;
+            var hasOffLeft = wk.office && Object.keys(wk.office).length > 0;
+            if (!hasCpLeft && !hasOffLeft && INITIAL_WEEKS.length > 1) {
+              state.deletedWeeks[label] = "all";
+              INITIAL_WEEKS.splice(wi, 1);
+              if (state.weekIndex >= INITIAL_WEEKS.length) state.weekIndex = INITIAL_WEEKS.length - 1;
+              setSafe("oban_deleted_weeks_v1", state.deletedWeeks);
+            }
+            recordChange({ deletedWeeks: state.deletedWeeks, customWeeks: state.customWeeks, shiftOverrides: state.shiftOverrides }, "Cleared " + (target === "office" ? "Office" : "Car Park") + " rota for " + label);
+            toast("Cleared " + (target === "office" ? "Office" : "Car Park") + " rota (" + label + ")");
+          }
+          render();
+        };
+        var saveEmailJsBtn = document.getElementById("saveEmailJsBtn");
+        if (saveEmailJsBtn) saveEmailJsBtn.onclick = function () {
+          state.emailjsConfig = {
+            serviceId: ((document.getElementById("ejsServiceInp") || {}).value || "").trim(),
+            templateId: ((document.getElementById("ejsTemplateInp") || {}).value || "").trim(),
+            publicKey: ((document.getElementById("ejsPublicKeyInp") || {}).value || "").trim(),
+            rotaUrl: ((document.getElementById("ejsRotaUrlInp") || {}).value || "").trim()
+          };
+          setSafe("oban_emailjs_config_v1", state.emailjsConfig);
+          recordChange({ emailjsConfig: state.emailjsConfig }, "Updated EmailJS settings");
+          toast("EmailJS settings saved");
+          render();
+        };
+        var sendEmailJsBtn = document.getElementById("sendEmailJsBtn");
+        if (sendEmailJsBtn) sendEmailJsBtn.onclick = function () {
+          var customMsg = ((document.getElementById("ejsMessageInp") || {}).value || "").trim();
+          sendEmailJsAlert(customMsg);
+        };
+        var copyEmailsBtn = document.getElementById("copyEmailsBtn");
+        if (copyEmailsBtn) copyEmailsBtn.onclick = function () {
+          var list = (state.emails || []).join(", ");
+          if (!list) { toast("No emails saved yet"); return; }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(list).then(function () { toast("Copied " + state.emails.length + " emails"); });
+          } else {
+            toast(list);
+          }
+        };
+        var clearCalmacPasteBtn = document.getElementById("clearCalmacPasteBtn");
+        if (clearCalmacPasteBtn) clearCalmacPasteBtn.onclick = function () {
+          var inp = document.getElementById("calmacPasteInp");
+          if (inp) inp.value = "";
+        };
+        var applyCalmacPasteBtn = document.getElementById("applyCalmacPasteBtn");
+        if (applyCalmacPasteBtn) applyCalmacPasteBtn.onclick = function () {
+          var inp = document.getElementById("calmacPasteInp");
+          var raw = String((inp && inp.value) || "").trim();
+          if (!raw) { toast("Paste some text from CalMac first"); return; }
+          var wk = INITIAL_WEEKS[state.weekIndex] || INITIAL_WEEKS[3];
+          var dateLabel = wk.dates[state.dayIndex] || "";
+          var dayName = FULL_DAYS[state.dayIndex];
+          var dayData = getDaySailings(dayName, dateLabel);
+          var allSailings = [];
+          (dayData.deps || []).forEach(function (s) { allSailings.push({ dir: "deps", t: s.t, r: s.r }); });
+          (dayData.arrs || []).forEach(function (s) { allSailings.push({ dir: "arrs", t: s.t, r: s.r }); });
+
+          var lower = raw.toLowerCase();
+          var lines = raw.split(/\r?\n/);
+          var cancelledCount = 0;
+          var amendedCount = 0;
+
+          lines.forEach(function (line) {
+            var l = line.toLowerCase();
+            var timeMatch = line.match(/\b(\d{1,2}:\d{2})\b/g);
+            if (!timeMatch || !timeMatch.length) return;
+            var isCancel = /cancel|suspended|off service/i.test(l);
+            var isDelay = /delay|late|revised|amended|now depart|now arrive/i.test(l);
+            if (!isCancel && !isDelay) return;
+
+            allSailings.forEach(function (s) {
+              if (timeMatch.indexOf(s.t) === -1) return;
+              var k = sailingKey(dateLabel, s.dir, s.t, s.r);
+              if (isCancel) {
+                state.cancelledSailings[k] = "Cancelled (CalMac update)";
+                cancelledCount++;
+              } else if (isDelay && timeMatch.length >= 2) {
+                var newTime = timeMatch[1];
+                state.timeOverrides[k] = newTime + " (Amended)";
+                amendedCount++;
+              }
+            });
+          });
+
+          if (!cancelledCount && !amendedCount && /cancel|disrupt|delay|adverse|weather|technical/i.test(lower)) {
+            state.disruption = raw.slice(0, 180).replace(/\s+/g, " ");
+            setSafe("oban_disruption_v1", state.disruption);
+            recordChange({ disruption: state.disruption }, "Updated disruption banner from CalMac paste");
+            toast("Updated service disruption banner");
+            render();
+            return;
+          }
+
+          if (cancelledCount || amendedCount) {
+            setSafe("oban_cancelled_sailings_v1", state.cancelledSailings);
+            setSafe("oban_time_overrides_v1", state.timeOverrides);
+            recordChange({
+              cancelledSailings: state.cancelledSailings,
+              timeOverrides: state.timeOverrides
+            }, "CalMac paste update: " + cancelledCount + " cancelled, " + amendedCount + " amended");
+            toast("Applied: " + cancelledCount + " cancelled, " + amendedCount + " amended");
+          } else {
+            toast("No matching sailings found for " + dateLabel);
+          }
+          render();
+        };
+        var impDeptSel = document.getElementById("impDeptSel");
+        if (impDeptSel) impDeptSel.onchange = function () { state.rotaImport.dept = impDeptSel.value; };
+        var impModeSel = document.getElementById("impModeSel");
+        if (impModeSel) impModeSel.onchange = function () { state.rotaImport.mode = impModeSel.value; render(); };
+        var impWeekLabelInp = document.getElementById("impWeekLabelInp");
+        if (impWeekLabelInp) impWeekLabelInp.oninput = function () { state.rotaImport.weekLabel = impWeekLabelInp.value; };
+        var impDatesInp = document.getElementById("impDatesInp");
+        if (impDatesInp) impDatesInp.oninput = function () { state.rotaImport.datesText = impDatesInp.value; };
+        var impRotaFileInp = document.getElementById("impRotaFileInp");
+        if (impRotaFileInp) impRotaFileInp.onchange = function () {
+          var file = impRotaFileInp.files && impRotaFileInp.files[0];
+          if (file) handleRotaFileUpload(file);
+        };
+        var impClearBtn = document.getElementById("impClearBtn");
+        if (impClearBtn) impClearBtn.onclick = function () {
+          state.rotaImport.parsed = null;
+          state.rotaImport.status = "";
+          render();
+        };
+        var impSaveBtn = document.getElementById("impSaveBtn");
+        if (impSaveBtn) impSaveBtn.onclick = function () {
+          var imp = state.rotaImport;
+          if (!imp.parsed || !Object.keys(imp.parsed).length) return;
+          var wkLabel = "", dates = [];
+          if (imp.mode === "new") {
+            wkLabel = (imp.weekLabel || "").trim() || ("New Week " + new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short" }));
+            dates = String(imp.datesText || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 7);
+            while (dates.length < 7) dates.push("Day " + (dates.length + 1));
+          } else {
+            var curWk = INITIAL_WEEKS[state.weekIndex] || INITIAL_WEEKS[3];
+            wkLabel = curWk.label;
+            dates = curWk.dates.slice(0, 7);
+          }
+          if (!state.customWeeks) state.customWeeks = {};
+          var existing = state.customWeeks[wkLabel] || { dates: dates, carpark: {}, office: {} };
+          existing.dates = dates;
+          existing[imp.dept] = Object.assign({}, existing[imp.dept] || {}, imp.parsed);
+          state.customWeeks[wkLabel] = existing;
+          setSafe("oban_custom_weeks_v1", state.customWeeks);
+          applyOverrides();
+          var newIdx = -1;
+          for (var i = 0; i < INITIAL_WEEKS.length; i++) {
+            if (INITIAL_WEEKS[i].label === wkLabel) { newIdx = i; break; }
+          }
+          if (newIdx !== -1) state.weekIndex = newIdx;
+          recordChange({ customWeeks: state.customWeeks }, "Uploaded " + imp.dept + " rota for " + wkLabel + " (" + Object.keys(imp.parsed).length + " staff)");
+          imp.parsed = null;
+          imp.status = "Saved to " + wkLabel + " (" + (imp.dept === "office" ? "Office" : "Car Park") + ")!";
+          toast("New rota saved & synced");
+          render();
+        };
+        document.querySelectorAll("[data-remove-email]").forEach(function (b) {
+          b.onclick = function () {
+            if (!state.adminUnlocked) return;
+            var idx = parseInt(b.getAttribute("data-remove-email"), 10);
+            if (isNaN(idx) || !state.emails || !state.emails[idx]) return;
+            var removed = state.emails[idx];
+            state.emails.splice(idx, 1);
+            setSafe("oban_staff_emails_v1", state.emails);
+            recordChange({ emails: state.emails }, "Removed email from mailing list: " + removed);
+            toast("Removed " + removed);
+            render();
+          };
+        });
+        var exportJsonBtn = document.getElementById("exportJsonBtn");
+        if (exportJsonBtn) exportJsonBtn.onclick = function () {
+          var backup = {
+            exportedAt: new Date().toISOString(),
+            notes: state.notes,
+            disruption: state.disruption,
+            vesselOverrides: state.vesselOverrides,
+            timeOverrides: state.timeOverrides,
+            cancelledSailings: state.cancelledSailings,
+            extraSailings: state.extraSailings,
+            shiftOverrides: state.shiftOverrides,
+            emailjsConfig: state.emailjsConfig,
+            auditLog: state.auditLog
+          };
+          var blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = "oban-rota-backup.json";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          toast("Backup exported");
+        };
+        var importJsonInp = document.getElementById("importJsonInp");
+        if (importJsonInp) importJsonInp.onchange = function () {
+          var file = importJsonInp.files && importJsonInp.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function () {
+            try {
+              var parsed = JSON.parse(String(reader.result || "{}"));
+              window.__applyCloudState(parsed);
+              recordChange({
+                notes: state.notes,
+                disruption: state.disruption,
+                vesselOverrides: state.vesselOverrides,
+                timeOverrides: state.timeOverrides,
+                cancelledSailings: state.cancelledSailings,
+                extraSailings: state.extraSailings,
+                shiftOverrides: state.shiftOverrides,
+                emailjsConfig: state.emailjsConfig
+              }, "Restored JSON backup");
+              toast("Backup restored");
+            } catch (e) { toast("Invalid JSON file"); }
+          };
+          reader.readAsText(file);
+        };
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>
