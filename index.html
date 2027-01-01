@@ -12,7 +12,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23d81920'/%3E%3Ccircle cx='50' cy='50' r='34' fill='%23ffcf10'/%3E%3Ctext x='50' y='63' font-family='Arial,sans-serif' font-size='38' font-weight='900' text-anchor='middle' fill='%23ffffff'%3ECR%3C/text%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%23d81920'/%3E%3Ccircle cx='90' cy='90' r='62' fill='%23ffcf10'/%3E%3Ctext x='90' y='110' font-family='Arial,sans-serif' font-size='64' font-weight='900' text-anchor='middle' fill='%23ffffff'%3ECR%3C/text%3E%3C/svg%3E" />
-  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Oban%20Ferry%20Terminal%20Rota%22%2C%22short_name%22%3A%22Oban%20Rota%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23d81920%22%2C%22theme_color%22%3A%22%23d81920%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%2520viewBox%3D'0%25200%2520192%2520192'%253E%253Crect%2520width%3D'192'%2520height%3D'192'%2520rx%3D'40'%2520fill%3D'%2523d81920'%2F%253E%253Ccircle%2520cx%3D'96'%2520cy%3D'96'%2520r%3D'66'%2520fill%3D'%2523ffcf10'%2F%253E%253Ctext%2520x%3D'96'%2520y%3D'116'%2520font-family%3D'Arial%2Csans-serif'%2520font-size%3D'68'%2520font-weight%3D'900'%2520text-anchor%3D'middle'%2520fill%3D'%2523ffffff'%253ECR%253C%2Ftext%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Oban%20Ferry%20Terminal%20Rota%22%2C%22short_name%22%3A%22Oban%20Rota%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23d81920%22%2C%22theme_color%22%3A%22%23d81920%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%2520viewBox%3D'0%25200%2520192%2520192'%253E%253Crect%2520width%3D'192'%2520height%3D'192'%2520rx%3D'40'%2520fill%3D'%2523d81920'%2F%253E%253Ccircle%2520cx%3D'96'%2520cy%3D'96'%2520r%3D'66'%2520fill%3D'%2523ffcf10'%2F%253E%253Ctext%2520x%3D'96'%2520y%3D'116'%2520font-family%3D'Arial%2Csans-serif'%2520font-size%3D'68'%2520font-weight%3D'900'%2520text-anchor%3D'middle'%2520fill%3D'%2523ffffff'%3ECR%3C%2Ftext%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
   <style>
     :root {
       --bg: #f1f5f9;
@@ -108,6 +108,13 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+    }
+    .nav-arrow-btn.today-btn {
+      padding: 0 12px;
+      font-size: 13px;
+      background: #ffcf10;
+      color: #0f172a;
+      border-color: #eab308;
     }
     .nav-arrow-btn:active {
       background: rgba(255,255,255,0.28);
@@ -1179,6 +1186,18 @@
       }
       fetchObanWeather();
 
+      setInterval(function () {
+        var modalOpen = state.vesselModal || state.timeModal || state.cancelModal || state.addSailingModal || state.editModal || state.installModalOpen;
+        if (modalOpen) return;
+        var active = document.activeElement;
+        var tag = active && active.tagName ? active.tagName.toUpperCase() : "";
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+        if (state.tab === "sailings") {
+          fetchObanWeather();
+          render();
+        }
+      }, 60000);
+
       function formatCountdown(minsAway) {
         if (minsAway <= 0) return "Now";
         if (minsAway < 60) return "in " + minsAway + "m";
@@ -1322,7 +1341,7 @@
         if (data.shiftOverrides && typeof data.shiftOverrides === "object") { state.shiftOverrides = Object.assign({}, data.shiftOverrides); setSafe("oban_shift_overrides_v1", state.shiftOverrides); applyOverrides(); }
         if (data.customWeeks && typeof data.customWeeks === "object") { state.customWeeks = Object.assign({}, data.customWeeks); setSafe("oban_custom_weeks_v1", state.customWeeks); applyOverrides(); }
         if (Array.isArray(data.auditLog)) { state.auditLog = data.auditLog.slice(0, 60); setSafe("oban_audit_log_v1", state.auditLog); }
-        if (Array.isArray(data.emails)) { state.emails = mergeEmailLists(state.emails, data.emails); setSafe("oban_staff_emails_v1", state.emails); }
+        if (Array.isArray(data.emails)) { state.emails = mergeEmailLists([], data.emails); setSafe("oban_staff_emails_v1", state.emails); }
         if (typeof data.views === "number") { state.views = data.views; setSafe("oban_views_v1", data.views); }
         if (typeof data.adminAlertEmail === "string") { state.adminAlertEmail = data.adminAlertEmail; setSafe("oban_admin_alert_email_v1", data.adminAlertEmail); }
         if (data.emailjsConfig && typeof data.emailjsConfig === "object") {
@@ -1452,16 +1471,7 @@
               '<button type="button" id="dlStaffIcsBtn" class="btn green" data-dl-dept="' + deptKey + '">Download My Rota (.ics)</button>' +
             '</div>'
           : '';
-        var emailCard =
-          '<section class="panel" style="margin-bottom:12px;">' +
-            '<h3 style="margin:0 0 6px;">📧 Get Email Alerts When a New Rota is Posted</h3>' +
-            '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
-              '<input id="staffEmailInp" type="email" class="field" style="flex:1;min-width:200px;" placeholder="Enter your email address" />' +
-              '<button type="button" id="saveStaffEmailBtn" class="btn green">Sign Up</button>' +
-            '</div>' +
-          '</section>';
         return renderNotes() +
-          emailCard +
           '<section class="panel">' +
             '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">' +
               '<h2 style="margin:0;">' + title + ' — ' + wk.label + '</h2>' +
@@ -1488,13 +1498,6 @@
                   }).join("") +
                 '</tbody></table></div>'
               : '<p style="color:var(--muted);">No rota rows match.</p>') +
-          '</section>' +
-          '<section class="panel">' +
-            '<h3 style="margin:0 0 6px;">📧 Get Email Alerts When a New Rota is Posted</h3>' +
-            '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
-              '<input id="staffEmailInp" type="email" class="field" style="flex:1;min-width:200px;" placeholder="Enter your email address" />' +
-              '<button type="button" id="saveStaffEmailBtn" class="btn green">Sign Up</button>' +
-            '</div>' +
           '</section>';
       }
 
@@ -1707,35 +1710,32 @@
           '<section class="panel">' +
             '<h3 style="margin:0 0 8px;">⭐ My Shifts (' + wk.label + ')</h3>' +
             '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
-              '<select id="myStaffSel" class="field" style="flex:1;min-width:220px;">' +
-                '<option value="">Select your name...</option>' +
-                allStaffOptions.map(function (opt) {
-                  return '<option value="' + opt.key.replace(/"/g, "&quot;") + '" ' + (state.myStaffKey === opt.key ? "selected" : "") + '>' + opt.label.replace(/</g, "&lt;") + '</option>';
-                }).join("") +
+              '<select id="myStaffSel" class="field" style="flex:1;min-width:200px;">' +
+                '<option value="">-- Choose your name to remember on this device --</option>' +
+                allStaffOptions.map(function (o) { return '<option value="' + o.key.replace(/"/g, "&quot;") + '" ' + (state.myStaffKey === o.key ? "selected" : "") + '>' + o.label + '</option>'; }).join("") +
               '</select>' +
-              (state.myStaffKey ? '<button type="button" id="myShiftsIcsBtn" class="btn green">Download My Rota (.ics)</button>' : '') +
+              (state.myStaffKey ? '<button type="button" id="myShiftsIcsBtn" class="btn green">📅 Add to Calendar</button>' : '') +
               (state.myStaffKey ? '<button type="button" id="clearMyStaffBtn" class="btn">Clear</button>' : '') +
             '</div>' +
             myHtml +
           '</section>' +
           '<section class="panel">' +
-            '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">' +
-              '<h3 style="margin:0;">🟢 On Shift Today — ' + dayName + ' (' + dateLabel + ')</h3>' +
-              '<button type="button" id="toggleOffDutyBtn" class="btn">' + (state.showOffDuty ? "Hide Off Duty" : "Show Off Duty") + '</button>' +
+            '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">' +
+              '<h2 style="margin:0;">👥 Who\'s On Shift — ' + dayName + ' (' + dateLabel + ')</h2>' +
+              '<button type="button" id="toggleOffDutyBtn" class="btn">' + (state.showOffDuty ? "Hide Off / Leave" : "Show Off / Leave") + '</button>' +
             '</div>' +
             '<div class="two-col">' +
-              '<div><h4 style="margin:0 0 6px;"><span class="dept-badge dept-carpark">🚗 Car Park / Pier (' + cpOn.length + ')</span></h4>' + cardList(cpOn) + '</div>' +
-              '<div><h4 style="margin:0 0 6px;"><span class="dept-badge dept-office">🏢 Office (' + offOn.length + ')</span></h4>' + cardList(offOn) + '</div>' +
+              '<div>' +
+                '<div style="margin-bottom:8px;"><span class="dept-badge dept-carpark">🚗 Car Park / Pier (' + cpOn.length + ' on)</span></div>' +
+                cardList(cpOn) +
+                (state.showOffDuty ? '<div style="margin-top:12px;font-size:12px;font-weight:900;color:var(--muted);">Off / Leave (' + cpOff.length + ')</div>' + offList(cpOff) : '') +
+              '</div>' +
+              '<div>' +
+                '<div style="margin-bottom:8px;"><span class="dept-badge dept-office">🏢 Office (' + offOn.length + ' on)</span></div>' +
+                cardList(offOn) +
+                (state.showOffDuty ? '<div style="margin-top:12px;font-size:12px;font-weight:900;color:var(--muted);">Off / Leave (' + offOff.length + ')</div>' + offList(offOff) : '') +
+              '</div>' +
             '</div>' +
-            (state.showOffDuty
-              ? '<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px;">' +
-                  '<h4 style="margin:0 0 6px;color:var(--muted);">💤 Off Duty / Leave Today</h4>' +
-                  '<div class="two-col">' +
-                    '<div><small style="font-weight:800;color:var(--muted);">Car Park / Pier (' + cpOff.length + ')</small>' + offList(cpOff) + '</div>' +
-                    '<div><small style="font-weight:800;color:var(--muted);">Office (' + offOff.length + ')</small>' + offList(offOff) + '</div>' +
-                  '</div>' +
-                '</div>'
-              : '') +
           '</section>';
       }
 
@@ -1797,7 +1797,7 @@
             '<div class="sailings-header" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">' +
               '<div>' +
                 '<h2 style="margin:0;">⛴️ ' + dayName + ' (' + dateLabel + ') Sailings</h2>' +
-                (isNewYear ? '<small style="color:#065f46;font-weight:800;">🎉 Happy New Year — no sailings today</small>' : '<small style="color:var(--muted);">Tick sailings to amend time or cancel • Tap a vessel badge to edit</small>') +
+                (isNewYear ? '<small style="color:#065f46;font-weight:800;">🎉 Happy New Year — no sailings today</small>' : '<small style="color:var(--muted);">Auto-refreshes every 60s • Tick sailings to amend or cancel</small>') +
               '</div>' +
               '<div class="sailings-actions">' +
                 '<button type="button" id="togglePastBtn" class="btn">' + (state.hidePast ? "Show All" : "Hide Past") + '</button>' +
@@ -1950,7 +1950,6 @@
             var first = cells[0];
             var second = (cells[1] || "").trim();
 
-            // Oban Pier timesheet format: Rostered / Actual rows with start, finish, Tot. per day
             if (/^rostered$/i.test(second) || (cells.length >= 16 && first && !dayHeaderRe.test(first) && !/^actual$/i.test(second))) {
               var cleanName = first.replace(/\s+/g, " ").trim();
               if (!cleanName) continue;
@@ -1975,7 +1974,6 @@
 
             if (!first) continue;
 
-            // Detect header row and capture dates if present
             if (dayHeaderRe.test(first) || cells.slice(1, 8).some(function (c) { return /\b(mon|tue|wed|thu|fri|sat|sun)\b/i.test(c); })) {
               if (!dates.length) {
                 var maybeDates = cells.slice(1, 8).map(function (c) {
@@ -1987,7 +1985,6 @@
               continue;
             }
 
-            // Simple 8-column format (e.g. Office rota)
             var nonEmptyRest = cells.slice(1).filter(Boolean).length;
             if (nonEmptyRest < 2) continue;
 
@@ -2328,6 +2325,7 @@
                   '<button type="button" id="prevDayBtn" class="nav-arrow-btn" aria-label="Previous day" title="Previous day (←)">←</button>' +
                   '<select id="daySel" class="field">' + FULL_DAYS.map(function (d, i) { return '<option value="' + i + '" ' + (i === state.dayIndex ? "selected" : "") + '>' + d + ' (' + wk.dates[i] + ')</option>'; }).join("") + '</select>' +
                   '<button type="button" id="nextDayBtn" class="nav-arrow-btn" aria-label="Next day" title="Next day (→)">→</button>' +
+                  '<button type="button" id="todayBtn" class="nav-arrow-btn today-btn" title="Jump to today">Today</button>' +
                 '</div>' +
               '</div>' +
               '<div class="tabs">' +
@@ -2428,6 +2426,32 @@
           state.selectedSailings = [];
           render();
         }
+        function jumpToToday() {
+          var now = new Date();
+          var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+          var todayLabel = now.getDate() + " " + months[now.getMonth()];
+          var foundW = -1, foundD = -1;
+          for (var wi = 0; wi < INITIAL_WEEKS.length; wi++) {
+            var dates = INITIAL_WEEKS[wi].dates || [];
+            for (var di = 0; di < dates.length; di++) {
+              if (String(dates[di] || "").trim().toLowerCase() === todayLabel.toLowerCase()) {
+                foundW = wi;
+                foundD = di;
+                break;
+              }
+            }
+            if (foundW !== -1) break;
+          }
+          if (foundW !== -1) {
+            state.weekIndex = foundW;
+            state.dayIndex = foundD;
+          } else {
+            state.dayIndex = (now.getDay() + 6) % 7;
+          }
+          state.selectedSailings = [];
+          toast("Jumped to today (" + todayLabel + ")");
+          render();
+        }
         var weekSel = document.getElementById("weekSel");
         if (weekSel) weekSel.onchange = function () { state.weekIndex = parseInt(weekSel.value, 10); state.selectedSailings = []; render(); };
         var daySel = document.getElementById("daySel");
@@ -2436,6 +2460,8 @@
         if (prevDayBtn) prevDayBtn.onclick = function () { stepDay(-1); };
         var nextDayBtn = document.getElementById("nextDayBtn");
         if (nextDayBtn) nextDayBtn.onclick = function () { stepDay(1); };
+        var todayBtn = document.getElementById("todayBtn");
+        if (todayBtn) todayBtn.onclick = jumpToToday;
 
         document.querySelectorAll("[data-route]").forEach(function (b) {
           b.onclick = function () { state.routeFilter = b.getAttribute("data-route"); render(); };
