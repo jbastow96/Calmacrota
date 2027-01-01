@@ -1452,7 +1452,16 @@
               '<button type="button" id="dlStaffIcsBtn" class="btn green" data-dl-dept="' + deptKey + '">Download My Rota (.ics)</button>' +
             '</div>'
           : '';
+        var emailCard =
+          '<section class="panel" style="margin-bottom:12px;">' +
+            '<h3 style="margin:0 0 6px;">📧 Get Email Alerts When a New Rota is Posted</h3>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+              '<input id="staffEmailInp" type="email" class="field" style="flex:1;min-width:200px;" placeholder="Enter your email address" />' +
+              '<button type="button" id="saveStaffEmailBtn" class="btn green">Sign Up</button>' +
+            '</div>' +
+          '</section>';
         return renderNotes() +
+          emailCard +
           '<section class="panel">' +
             '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">' +
               '<h2 style="margin:0;">' + title + ' — ' + wk.label + '</h2>' +
@@ -1479,6 +1488,13 @@
                   }).join("") +
                 '</tbody></table></div>'
               : '<p style="color:var(--muted);">No rota rows match.</p>') +
+          '</section>' +
+          '<section class="panel">' +
+            '<h3 style="margin:0 0 6px;">📧 Get Email Alerts When a New Rota is Posted</h3>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+              '<input id="staffEmailInp" type="email" class="field" style="flex:1;min-width:200px;" placeholder="Enter your email address" />' +
+              '<button type="button" id="saveStaffEmailBtn" class="btn green">Sign Up</button>' +
+            '</div>' +
           '</section>';
       }
 
@@ -1682,29 +1698,43 @@
 
         return renderNotes() +
           '<section class="panel">' +
+            '<h3 style="margin:0 0 6px;">📧 Get Email Alerts When a New Rota is Posted</h3>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+              '<input id="staffEmailInp" type="email" class="field" style="flex:1;min-width:200px;" placeholder="Enter your email address" />' +
+              '<button type="button" id="saveStaffEmailBtn" class="btn green">Sign Up</button>' +
+            '</div>' +
+          '</section>' +
+          '<section class="panel">' +
             '<h3 style="margin:0 0 8px;">⭐ My Shifts (' + wk.label + ')</h3>' +
             '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
-              '<select id="myStaffSel" class="field" style="flex:1;min-width:190px;">' +
-                '<option value="">— Pick your name —</option>' +
-                allStaffOptions.map(function (o) { return '<option value="' + o.key.replace(/"/g, "&quot;") + '" ' + (state.myStaffKey === o.key ? "selected" : "") + '>' + o.label.replace(/</g, "&lt;") + '</option>'; }).join("") +
+              '<select id="myStaffSel" class="field" style="flex:1;min-width:220px;">' +
+                '<option value="">Select your name...</option>' +
+                allStaffOptions.map(function (opt) {
+                  return '<option value="' + opt.key.replace(/"/g, "&quot;") + '" ' + (state.myStaffKey === opt.key ? "selected" : "") + '>' + opt.label.replace(/</g, "&lt;") + '</option>';
+                }).join("") +
               '</select>' +
-              (state.myStaffKey ? '<button type="button" id="myShiftsIcsBtn" class="btn green">Download .ics</button><button type="button" id="clearMyStaffBtn" class="btn">Clear</button>' : '') +
+              (state.myStaffKey ? '<button type="button" id="myShiftsIcsBtn" class="btn green">Download My Rota (.ics)</button>' : '') +
+              (state.myStaffKey ? '<button type="button" id="clearMyStaffBtn" class="btn">Clear</button>' : '') +
             '</div>' +
             myHtml +
           '</section>' +
           '<section class="panel">' +
-            '<h2 style="margin:0 0 10px;">👥 Who\'s On Shift — ' + dayName + ' (' + dateLabel + ')</h2>' +
-            '<div style="margin-bottom:12px;"><div style="margin-bottom:6px;"><span class="dept-badge dept-carpark">🚗 Car Park / Pier (' + cpOn.length + ')</span></div>' + cardList(cpOn) + '</div>' +
-            '<div><div style="margin-bottom:6px;"><span class="dept-badge dept-office">🏢 Office (' + offOn.length + ')</span></div>' + cardList(offOn) + '</div>' +
-          '</section>' +
-          '<section class="panel">' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:' + (state.showOffDuty ? "10px" : "0") + ';">' +
-              '<h3 style="margin:0;">🔄 Off-Duty / Cover Pool (' + (cpOff.length + offOff.length) + ')</h3>' +
-              '<button type="button" id="toggleOffDutyBtn" class="btn">' + (state.showOffDuty ? "Hide Off-Duty Pool" : "Show Off-Duty Pool") + '</button>' +
+            '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">' +
+              '<h3 style="margin:0;">🟢 On Shift Today — ' + dayName + ' (' + dateLabel + ')</h3>' +
+              '<button type="button" id="toggleOffDutyBtn" class="btn">' + (state.showOffDuty ? "Hide Off Duty" : "Show Off Duty") + '</button>' +
+            '</div>' +
+            '<div class="two-col">' +
+              '<div><h4 style="margin:0 0 6px;"><span class="dept-badge dept-carpark">🚗 Car Park / Pier (' + cpOn.length + ')</span></h4>' + cardList(cpOn) + '</div>' +
+              '<div><h4 style="margin:0 0 6px;"><span class="dept-badge dept-office">🏢 Office (' + offOn.length + ')</span></h4>' + cardList(offOn) + '</div>' +
             '</div>' +
             (state.showOffDuty
-              ? '<div style="margin-bottom:12px;"><div style="margin-bottom:6px;"><span class="dept-badge dept-carpark">🚗 Car Park / Pier (' + cpOff.length + ')</span></div>' + offList(cpOff) + '</div>' +
-                '<div><div style="margin-bottom:6px;"><span class="dept-badge dept-office">🏢 Office (' + offOff.length + ')</span></div>' + offList(offOff) + '</div>'
+              ? '<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px;">' +
+                  '<h4 style="margin:0 0 6px;color:var(--muted);">💤 Off Duty / Leave Today</h4>' +
+                  '<div class="two-col">' +
+                    '<div><small style="font-weight:800;color:var(--muted);">Car Park / Pier (' + cpOff.length + ')</small>' + offList(cpOff) + '</div>' +
+                    '<div><small style="font-weight:800;color:var(--muted);">Office (' + offOff.length + ')</small>' + offList(offOff) + '</div>' +
+                  '</div>' +
+                '</div>'
               : '') +
           '</section>';
       }
@@ -1788,13 +1818,6 @@
               '<div><h3 style="margin:0 0 6px;">🛬 Arrivals (' + arrs.length + ')</h3>' +
                 (arrs.length ? '<div class="table-wrap"><table class="sailing-table"><tbody>' + arrs.map(function (s) { return renderSailingRow(s, "arrs"); }).join("") + '</tbody></table></div>' : '<p style="color:var(--muted);font-size:13px;">No arrivals match.</p>') +
               '</div>' +
-            '</div>' +
-          '</section>' +
-          '<section class="panel">' +
-            '<h3 style="margin:0 0 6px;">📧 Get Email Alerts When a New Rota is Posted</h3>' +
-            '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
-              '<input id="staffEmailInp" type="email" class="field" style="flex:1;min-width:200px;" placeholder="Enter your email address" />' +
-              '<button type="button" id="saveStaffEmailBtn" class="btn green">Sign Up</button>' +
             '</div>' +
           '</section>';
       }
